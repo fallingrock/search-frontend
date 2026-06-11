@@ -130,8 +130,7 @@ if ($page == 1 && !$fromPager) {
                                 </div>
                                 <div class="col-auto">
                                     <select class="form-control" name="dateLimit" id="date-limit">
-                                        <option selected
-                                                value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
+                                        <option value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
                                             All
                                         </option>
                                         <?php
@@ -147,8 +146,7 @@ if ($page == 1 && !$fromPager) {
                                     <span class="col-form-label">Date sort:</span>
                                     <div class="btn-group" role="group" aria-label="Date sort">
                                         <input type="radio" class="btn-check" name="dateSort"
-                                               value="asc"
-                                               id="sortAsc"
+                                               value="asc" id="sortAsc"
                                                autocomplete="off" <?= $dateSort === 'asc' ? 'checked' : '' ?>>
                                         <label class="btn btn-outline-primary btn-sm"
                                                for="sortAsc">Ascending</label>
