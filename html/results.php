@@ -6,7 +6,8 @@ if (!isset($_GET['query']) || !isset($_GET['listname']) || !isset($_GET['page'])
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
 
-$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
+//$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
+$query = $_GET['query'];
 $listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
 $fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
@@ -49,6 +50,19 @@ if ($page == 1 && !$fromPager) {
     $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
     file_put_contents(LOG_FILE, $text, FILE_APPEND | LOCK_EX);
 }
+
+$locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
+// e.g. "en-US,en;q=0.9,fr;q=0.8"
+
+// Grab the primary locale
+$primaryLocale = explode(',', $locale)[0]; // "en-US"
+
+$dateFormatter = new IntlDateFormatter(
+        $primaryLocale,
+        IntlDateFormatter::SHORT, // date style
+        IntlDateFormatter::NONE   // time style
+);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -126,7 +140,7 @@ if ($page == 1 && !$fromPager) {
                         <div class="card card-body">
                             <div class="row">
                                 <div class="col-auto">
-                                    <label for="date-limit" class="col-form-label">Date limit:</label>
+                                    <label for="date-limit" class="col-form-label">Search through (year):</label>
                                 </div>
                                 <div class="col-auto">
                                     <select class="form-control" name="dateLimit" id="date-limit">
@@ -230,8 +244,8 @@ if ($page == 1 && !$fromPager) {
 
     $queryParms = array(
             'attributesToHighlight' => array('body', 'subject'),
-            'highlightPreTag' => '<mark>', // ''<strong class="highlight">',
-            'highlightPostTag' => '</mark>', // '</strong>',
+            'highlightPreTag' => '<mark>',
+            'highlightPostTag' => '</mark>',
             'attributesToRetrieve' => array('body', 'subject', 'url', 'author', 'listname', 'datetime'),
             'showPerformanceDetails' => false,
             'attributesToCrop' => array('body'),
@@ -246,9 +260,12 @@ if ($page == 1 && !$fromPager) {
         $queryParms['filter'] = "listname = $listname";
     }
 
-    $currentFilter = $queryParms['filter'] ?? '';
-    $newFilter = (strlen($currentFilter) > 0 ? "$currentFilter and " : "") . "sequence >= $sequenceFilter";
-    $queryParms['filter'] = $newFilter;
+    $filters = array_filter([
+            $queryParms['filter'] ?? null,
+            "sequence >= $sequenceFilter",
+    ]);
+
+    $queryParms['filter'] = implode(' AND ', $filters);
 
     $search_results = $index->search($query, $queryParms);
 
@@ -288,10 +305,15 @@ if ($page == 1 && !$fromPager) {
             $author = $hit['author'];
             $postedTo = $hit['listname'];
             $body = $hit['_formatted']['body'];
+            try {
+                $datetime = $dateFormatter->format(new DateTime($hit['datetime']));
+            } catch (Exception $e) {
+                $datetime = "";
+            }
             ?>
             <li class="post">
                 <a href="<?= $baseurl ?>/<?= $meilisearch_url; ?>"><?= $subject ?></a> &mdash; <?= $author ?>
-                <?= $allLists ? " ($postedTo)" : "" ?>
+                <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
                 <br>
                 <?= $body ?>
             </li>
