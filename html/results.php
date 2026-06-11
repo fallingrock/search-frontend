@@ -3,15 +3,19 @@ if (!isset($_GET['query']) || !isset($_GET['listname']) || !isset($_GET['page'])
     die("Invalid parameters, please report to david (at) midrange.com");
 }
 
-$query = $_GET['query'];
-$listname = $_GET['listname'];
-$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+const MAX_LINKS_ON_PAGER = 10;
+const LAST_YEAR = 1997;
+
+$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
+$listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
 $fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
 $infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
+$dateLimit = filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?? LAST_YEAR;
+$dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_SPECIAL_CHARS) ?? 'desc';
+$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
 
 $hitsPerPage = $infiniteScroll ? 40 : 20;
-
-const MAX_LINKS_ON_PAGER = 10;
 
 require_once 'vendor/autoload.php';
 
@@ -80,9 +84,7 @@ if ($page == 1 && !$fromPager) {
             <h1>midrange.com <?= $listTitle ?>archive search</h1>
         </div>
     </div>
-</div>
-<div class="container">
-    <div class="row justify-content-center">
+    <div class="row align-middle justify-content-center">
         <div class="col-auto">
             <search>
                 <form action="<?= $_SERVER['SCRIPT_NAME'] ?>" method="get">
@@ -110,6 +112,58 @@ if ($page == 1 && !$fromPager) {
                             <label class="form-check-label" for="useInfiniteScroll">
                                 Infinite Scroll
                             </label>
+                        </div>
+                        <div class="col-auto">
+                            <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
+                                   autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
+                                   aria-expanded="false"
+                                   aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
+                            <label class="btn xbtn-primary" for="btn-check"><i class="bi bi-gear"></i></label>
+
+                            <!--                            <span data-bs-toggle="collapse" href="#advancedOptions"-->
+                            <!--                                   role="button"-->
+                            <!--                                   aria-expanded="false" aria-controls="advancedOptions">-->
+                            <!--                                <i class="bi bi-gear"></i>-->
+                            <!--                            </span>-->
+                        </div>
+                    </div>
+                    <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
+                        <div class="card card-body">
+                            <div class="row align-middle">
+                                <div class="col-auto">
+                                    <label for="date-limit" class="col-form-label">Date limit:</label>
+                                </div>
+                                <div class="col-auto">
+                                    <select class="form-control" name="dateLimit" id="date-limit">
+                                        <option selected
+                                                value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
+                                            All
+                                        </option>
+                                        <?php
+                                        for ($year = idate('Y'); $year >= LAST_YEAR; $year--) {
+                                            ?>
+                                            <option value="<?= $year ?>" <?= $dateLimit == $year && $year !== LAST_YEAR ? 'selected' : '' ?>><?= $year ?></option>
+                                            <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="col-form-label">Date sort:</span>
+                                    <div class="btn-group" role="group" aria-label="Basic example">
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="asc"
+                                               id="sortAsc"
+                                               autocomplete="off" <?= $dateSort === 'asc' ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm"
+                                               for="sortAsc">Ascending</label>
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="desc" id="sortDesc"
+                                               autocomplete="off" <?= $dateSort === 'desc' ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm" for="sortDesc">Descending</label>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     <input type="hidden" name="listname" value="<?= $listname ?>">
@@ -179,6 +233,8 @@ if ($page == 1 && !$fromPager) {
     # An index is where the documents are stored.
     $index = $client->index('lists');
 
+    $sequenceFilter = ($dateLimit * 10000000) + 1299999;
+
     $queryParms = array(
             'attributesToHighlight' => array('body', 'subject'),
             'highlightPreTag' => '<mark>', // ''<strong class="highlight">',
@@ -190,12 +246,16 @@ if ($page == 1 && !$fromPager) {
             'matchingStrategy' => 'all',
             'hitsPerPage' => $hitsPerPage,
             'page' => $page,
-            'sort' => array('datetime:desc'),
+            'sort' => array("datetime:$dateSort"),
     );
 
     if (!$allLists) {
         $queryParms['filter'] = "listname = $listname";
     }
+
+    $currentFilter = $queryParms['filter'] ?? '';
+    $newFilter = (strlen($currentFilter) > 0 ? "$currentFilter and " : "") . "sequence >= $sequenceFilter";
+    $queryParms['filter'] = $newFilter;
 
     $search_results = $index->search($query, $queryParms);
 
