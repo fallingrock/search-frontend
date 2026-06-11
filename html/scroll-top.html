@@ -1,0 +1,50 @@
+<style>
+    #scrollup {
+        width: 50px;
+        height: 50px;
+        position: fixed;
+        bottom: 10px;
+        right: 10px;
+        display: none;
+    }
+
+    #returnToList {
+        width: 50px;
+        height: 50px;
+        position: fixed;
+        bottom: 10px;
+        left: 10px;
+        display: none;
+    }
+</style>
+<div class="hidden-print">
+    <a id="scrollup"><i class="bi bi-arrow-up-circle" title="Return to top" style="font-size: 2rem;"></i></a>
+    <a id="returnToList"><i class="bi bi-skip-backward" title="Return to list" style="font-size: 2rem;"></i></a>
+</div>
+<script>
+
+    $(function () {
+
+        //When distance from top = 250px fade button in/out
+        $(window).scroll(function () {
+            if ($(this).scrollTop() > 250) {
+                $('#scrollup').fadeIn(300);
+                $('#returnToList').fadeIn(300);
+            } else {
+                $('#scrollup').fadeOut(300);
+                $('#returnToList').fadeOut(300);
+            }
+        });
+
+        //On click scroll to top of page t = 1000ms
+        $('#scrollup').click(function () {
+            $("html, body").animate({scrollTop: 0}, 1000);
+            return false;
+        });
+
+        $('#returnToList').click(function () {
+            window.history.back();
+        });
+
+    });
+</script>

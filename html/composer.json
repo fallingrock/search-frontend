@@ -1,0 +1,18 @@
+{
+    "require": {
+        "php": ">=8.3",
+        "meilisearch/meilisearch-php": "^1.16",
+        "php-http/curl-client": "^2.4",
+        "nyholm/psr7": "^1.0",
+        "jelix/properties-file": "^1.2"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
+        }
+
+    }
+}
