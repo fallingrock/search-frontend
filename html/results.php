@@ -30,8 +30,9 @@ try {
 } catch (Exception $e) {
     die('could not parse config file, please report to david (at) midrange.com');
 }
-$token = $properties->get('search_key');
-$url = $properties->get('search_url');
+
+$meilisearch_key = $properties->get('meilisearch_key');
+$meilisearch_url = $properties->get('meilisearch_url');
 
 $baseurl = $properties->get('base_url');
 
@@ -119,17 +120,11 @@ if ($page == 1 && !$fromPager) {
                                    aria-expanded="false"
                                    aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
                             <label class="btn xbtn-primary" for="btn-check"><i class="bi bi-gear"></i></label>
-
-                            <!--                            <span data-bs-toggle="collapse" href="#advancedOptions"-->
-                            <!--                                   role="button"-->
-                            <!--                                   aria-expanded="false" aria-controls="advancedOptions">-->
-                            <!--                                <i class="bi bi-gear"></i>-->
-                            <!--                            </span>-->
                         </div>
                     </div>
                     <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
                         <div class="card card-body">
-                            <div class="row align-middle">
+                            <div class="row">
                                 <div class="col-auto">
                                     <label for="date-limit" class="col-form-label">Date limit:</label>
                                 </div>
@@ -150,7 +145,7 @@ if ($page == 1 && !$fromPager) {
                                 </div>
                                 <div class="col-auto">
                                     <span class="col-form-label">Date sort:</span>
-                                    <div class="btn-group" role="group" aria-label="Basic example">
+                                    <div class="btn-group" role="group" aria-label="Date sort">
                                         <input type="radio" class="btn-check" name="dateSort"
                                                value="asc"
                                                id="sortAsc"
@@ -224,7 +219,7 @@ if ($page == 1 && !$fromPager) {
     <h1>Search Results</h1>
 
     <?php
-    $client = new Client($url, $token);
+    $client = new Client($meilisearch_url, $meilisearch_key);
 
     if (!$client->isHealthy()) {
         die("The search engine is temporarily unavailable, please try again later.");
@@ -291,13 +286,13 @@ if ($page == 1 && !$fromPager) {
         foreach ($hits as $hit) {
             // all values are trusted, meilisearch is providing the content
             $subject = $hit['subject'];
-            $url = $hit['url'];
+            $meilisearch_url = $hit['url'];
             $author = $hit['author'];
             $postedTo = $hit['listname'];
             $body = $hit['_formatted']['body'];
             ?>
             <li class="post">
-                <a href="<?= $baseurl ?>/<?= $url; ?>"><?= $subject ?></a> &mdash; <?= $author ?>
+                <a href="<?= $baseurl ?>/<?= $meilisearch_url; ?>"><?= $subject ?></a> &mdash; <?= $author ?>
                 <?= $allLists ? " ($postedTo)" : "" ?>
                 <br>
                 <?= $body ?>
