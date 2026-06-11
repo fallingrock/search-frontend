@@ -322,11 +322,14 @@ $dateFormatter = new IntlDateFormatter(
         ?>
     </ul>
 </div>
+<?php
+$urlShowAdvanced = ($showAdvanced ? 'on' : 'off');
+?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
         <div class="col-auto">
             <?= renderPagination($currentPage, $totalPages, MAX_LINKS_ON_PAGER,
-                    "{$_SERVER['SCRIPT_NAME']}?page={page}&query=$encodedQuery&listname=$listname&fromPager=true") ?>
+                    "{$_SERVER['SCRIPT_NAME']}?page={page}&query=$encodedQuery&listname=$listname&fromPager=true&showAdvanced=$urlShowAdvanced&dateLimit=$dateLimit&dateSort=$dateSort") ?>
         </div>
     </div>
 </div>
@@ -422,12 +425,12 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
     if ($currentPage <= 1) {
         $html .= '<li class="page-item disabled"><span class="page-link">&laquo;&nbsp;Prev</span></li>';
     } else {
-        $html .= "<li class='page-item'><a class='page-link pagination__prev' href=\"{$url($currentPage - 1)}\">&laquo;&nbsp;Prev</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__prev' href=\"{$url($currentPage - 1)}\">&laquo;&nbsp;Prev</a></li>";
     }
 
     // First page + ellipsis
     if ($start > 1) {
-        $html .= "<li class='page-item'><a class='page-link' href=\"{$url(1)}\">1</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url(1)}\">1</a></li>";
         if ($start > 2) {
             $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
         }
@@ -438,7 +441,7 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         if ($i === $currentPage) {
             $html .= "<li class=\"page-item active pagination__current\"><span class=\"page-link\">$i</span></li>";
         } else {
-            $html .= "<li class='page-item'><a class='page-link' href=\"{$url($i)}\">$i</a></li>";
+            $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($i)}\">$i</a></li>";
         }
     }
 
@@ -447,14 +450,14 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         if ($end < $totalPages - 1) {
             $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
         }
-        $html .= "<li class='page-item'><a class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
     }
 
     // Next button
     if ($currentPage >= $totalPages) {
         $html .= '<li class="page-item disabled"><span class="page-link">Next&nbsp;&raquo;</span></li>';
     } else {
-        $html .= "<li class='page-item'><a class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
     }
 
     $html .= '</ul></nav>';
