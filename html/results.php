@@ -186,7 +186,7 @@ $dateFormatter = new IntlDateFormatter(
                                         aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <?php include_once 'help-content.html' ?>
+                                <?php include_once 'help-content.php' ?>
                             </div>
                             <div class="modal-footer visually-hidden">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
