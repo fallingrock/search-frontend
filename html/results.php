@@ -278,7 +278,6 @@ $dateFormatter = new IntlDateFormatter(
         <strong>No results found</strong>
         <?php
     } else {
-    $isPath = "{$_SERVER['SCRIPT_NAME']}?listname=$listname&query=$query&page={{#}}";
     ?>
     <script>
         $(document).ready(function () {
@@ -300,11 +299,11 @@ $dateFormatter = new IntlDateFormatter(
         $hits = $search_results->getHits();
         foreach ($hits as $hit) {
             // all values are trusted, meilisearch is providing the content
-            $subject = $hit['subject'];
-            $meilisearch_url = $hit['url'];
-            $author = $hit['author'];
-            $postedTo = $hit['listname'];
-            $body = $hit['_formatted']['body'];
+            $post_url = $hit['url'];
+            $author = htmlspecialchars(trim($hit['author']));
+            $postedTo = htmlspecialchars($hit['listname']);
+            $subject = trim($hit['_formatted']['subject']);
+            $body = trim($hit['_formatted']['body']);
             try {
                 $datetime = $dateFormatter->format(new DateTime($hit['datetime']));
             } catch (Exception $e) {
@@ -312,8 +311,8 @@ $dateFormatter = new IntlDateFormatter(
             }
             ?>
             <li class="post">
-                <a href="<?= $baseurl ?>/<?= $meilisearch_url; ?>"><?= $subject ?></a> &mdash; <?= $author ?>
-                <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
+                <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
+                &mdash; <?= $author ?> <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
                 <br>
                 <?= $body ?>
             </li>
