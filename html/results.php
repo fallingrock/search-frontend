@@ -240,8 +240,6 @@ $dateFormatter = new IntlDateFormatter(
     # An index is where the documents are stored.
     $index = $client->index('lists');
 
-    $sequenceFilter = ($dateLimit * 10000000) + 1299999;
-
     $queryParms = array(
             'attributesToHighlight' => array('body', 'subject'),
             'highlightPreTag' => '<mark>',
@@ -262,7 +260,7 @@ $dateFormatter = new IntlDateFormatter(
 
     $filters = array_filter([
             $queryParms['filter'] ?? null,
-            "sequence >= $sequenceFilter",
+            "year >= $dateLimit",
     ]);
 
     $queryParms['filter'] = implode(' AND ', $filters);
