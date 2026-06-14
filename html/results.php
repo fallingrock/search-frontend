@@ -3,15 +3,20 @@ if (!isset($_GET['query']) || !isset($_GET['listname']) || !isset($_GET['page'])
     die("Invalid parameters, please report to david (at) midrange.com");
 }
 
+const MAX_LINKS_ON_PAGER = 10;
+const LAST_YEAR = 1997;
+
+//$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
 $query = $_GET['query'];
-$listname = $_GET['listname'];
-$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+$listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
 $fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
 $infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
+$dateLimit = filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?? LAST_YEAR;
+$dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_SPECIAL_CHARS) ?? 'desc';
+$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
 
 $hitsPerPage = $infiniteScroll ? 40 : 20;
-
-const MAX_LINKS_ON_PAGER = 10;
 
 require_once 'vendor/autoload.php';
 
@@ -26,8 +31,9 @@ try {
 } catch (Exception $e) {
     die('could not parse config file, please report to david (at) midrange.com');
 }
-$token = $properties->get('search_key');
-$url = $properties->get('search_url');
+
+$meilisearch_key = $properties->get('meilisearch_key');
+$meilisearch_url = $properties->get('meilisearch_url');
 
 $baseurl = $properties->get('base_url');
 
@@ -44,6 +50,19 @@ if ($page == 1 && !$fromPager) {
     $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
     file_put_contents(LOG_FILE, $text, FILE_APPEND | LOCK_EX);
 }
+
+$locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
+// e.g. "en-US,en;q=0.9,fr;q=0.8"
+
+// Grab the primary locale
+$primaryLocale = explode(',', $locale)[0]; // "en-US"
+
+$dateFormatter = new IntlDateFormatter(
+        $primaryLocale,
+        IntlDateFormatter::SHORT, // date style
+        IntlDateFormatter::NONE   // time style
+);
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -80,9 +99,7 @@ if ($page == 1 && !$fromPager) {
             <h1>midrange.com <?= $listTitle ?>archive search</h1>
         </div>
     </div>
-</div>
-<div class="container">
-    <div class="row justify-content-center">
+    <div class="row align-middle justify-content-center">
         <div class="col-auto">
             <search>
                 <form action="<?= $_SERVER['SCRIPT_NAME'] ?>" method="get">
@@ -111,6 +128,50 @@ if ($page == 1 && !$fromPager) {
                                 Infinite Scroll
                             </label>
                         </div>
+                        <div class="col-auto">
+                            <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
+                                   autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
+                                   aria-expanded="false"
+                                   aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
+                            <label class="btn xbtn-primary" for="btn-check"><i class="bi bi-gear"></i></label>
+                        </div>
+                    </div>
+                    <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
+                        <div class="card card-body">
+                            <div class="row">
+                                <div class="col-auto">
+                                    <label for="date-limit" class="col-form-label">Search through (year):</label>
+                                </div>
+                                <div class="col-auto">
+                                    <select class="form-control" name="dateLimit" id="date-limit">
+                                        <option value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
+                                            All
+                                        </option>
+                                        <?php
+                                        for ($year = idate('Y'); $year >= LAST_YEAR; $year--) {
+                                            ?>
+                                            <option value="<?= $year ?>" <?= $dateLimit == $year && $year !== LAST_YEAR ? 'selected' : '' ?>><?= $year ?></option>
+                                            <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="col-form-label">Date sort:</span>
+                                    <div class="btn-group" role="group" aria-label="Date sort">
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="asc" id="sortAsc"
+                                               autocomplete="off" <?= $dateSort === 'asc' ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm"
+                                               for="sortAsc">Ascending</label>
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="desc" id="sortDesc"
+                                               autocomplete="off" <?= $dateSort === 'desc' ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm" for="sortDesc">Descending</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <input type="hidden" name="listname" value="<?= $listname ?>">
                     <input type="hidden" name="page" value=1>
@@ -125,7 +186,7 @@ if ($page == 1 && !$fromPager) {
                                         aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <?php include_once 'help-content.html' ?>
+                                <?php include_once 'help-content.php' ?>
                             </div>
                             <div class="modal-footer visually-hidden">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -170,7 +231,7 @@ if ($page == 1 && !$fromPager) {
     <h1>Search Results</h1>
 
     <?php
-    $client = new Client($url, $token);
+    $client = new Client($meilisearch_url, $meilisearch_key);
 
     if (!$client->isHealthy()) {
         die("The search engine is temporarily unavailable, please try again later.");
@@ -181,8 +242,8 @@ if ($page == 1 && !$fromPager) {
 
     $queryParms = array(
             'attributesToHighlight' => array('body', 'subject'),
-            'highlightPreTag' => '<mark>', // ''<strong class="highlight">',
-            'highlightPostTag' => '</mark>', // '</strong>',
+            'highlightPreTag' => '<mark>',
+            'highlightPostTag' => '</mark>',
             'attributesToRetrieve' => array('body', 'subject', 'url', 'author', 'listname', 'datetime'),
             'showPerformanceDetails' => false,
             'attributesToCrop' => array('body'),
@@ -190,12 +251,19 @@ if ($page == 1 && !$fromPager) {
             'matchingStrategy' => 'all',
             'hitsPerPage' => $hitsPerPage,
             'page' => $page,
-            'sort' => array('datetime:desc'),
+            'sort' => array("datetime:$dateSort"),
     );
 
     if (!$allLists) {
         $queryParms['filter'] = "listname = $listname";
     }
+
+    $filters = array_filter([
+            $queryParms['filter'] ?? null,
+            "year >= $dateLimit",
+    ]);
+
+    $queryParms['filter'] = implode(' AND ', $filters);
 
     $search_results = $index->search($query, $queryParms);
 
@@ -208,7 +276,6 @@ if ($page == 1 && !$fromPager) {
         <strong>No results found</strong>
         <?php
     } else {
-    $isPath = "{$_SERVER['SCRIPT_NAME']}?listname=$listname&query=$query&page={{#}}";
     ?>
     <script>
         $(document).ready(function () {
@@ -230,15 +297,20 @@ if ($page == 1 && !$fromPager) {
         $hits = $search_results->getHits();
         foreach ($hits as $hit) {
             // all values are trusted, meilisearch is providing the content
-            $subject = $hit['subject'];
-            $url = $hit['url'];
-            $author = $hit['author'];
-            $postedTo = $hit['listname'];
-            $body = $hit['_formatted']['body'];
+            $post_url = $hit['url'];
+            $author = htmlspecialchars(trim($hit['author']));
+            $postedTo = htmlspecialchars($hit['listname']);
+            $subject = trim($hit['_formatted']['subject']);
+            $body = trim($hit['_formatted']['body']);
+            try {
+                $datetime = $dateFormatter->format(new DateTime($hit['datetime']));
+            } catch (Exception $e) {
+                $datetime = "";
+            }
             ?>
             <li class="post">
-                <a href="<?= $baseurl ?>/<?= $url; ?>"><?= $subject ?></a> &mdash; <?= $author ?>
-                <?= $allLists ? " ($postedTo)" : "" ?>
+                <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
+                &mdash; <?= $author ?> <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
                 <br>
                 <?= $body ?>
             </li>
@@ -247,11 +319,14 @@ if ($page == 1 && !$fromPager) {
         ?>
     </ul>
 </div>
+<?php
+$urlShowAdvanced = ($showAdvanced ? 'on' : 'off');
+?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
         <div class="col-auto">
             <?= renderPagination($currentPage, $totalPages, MAX_LINKS_ON_PAGER,
-                    "{$_SERVER['SCRIPT_NAME']}?page={page}&query=$encodedQuery&listname=$listname&fromPager=true") ?>
+                    "{$_SERVER['SCRIPT_NAME']}?page={page}&query=$encodedQuery&listname=$listname&fromPager=true&showAdvanced=$urlShowAdvanced&dateLimit=$dateLimit&dateSort=$dateSort") ?>
         </div>
     </div>
 </div>
@@ -347,12 +422,12 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
     if ($currentPage <= 1) {
         $html .= '<li class="page-item disabled"><span class="page-link">&laquo;&nbsp;Prev</span></li>';
     } else {
-        $html .= "<li class='page-item'><a class='page-link pagination__prev' href=\"{$url($currentPage - 1)}\">&laquo;&nbsp;Prev</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__prev' href=\"{$url($currentPage - 1)}\">&laquo;&nbsp;Prev</a></li>";
     }
 
     // First page + ellipsis
     if ($start > 1) {
-        $html .= "<li class='page-item'><a class='page-link' href=\"{$url(1)}\">1</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url(1)}\">1</a></li>";
         if ($start > 2) {
             $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
         }
@@ -363,7 +438,7 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         if ($i === $currentPage) {
             $html .= "<li class=\"page-item active pagination__current\"><span class=\"page-link\">$i</span></li>";
         } else {
-            $html .= "<li class='page-item'><a class='page-link' href=\"{$url($i)}\">$i</a></li>";
+            $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($i)}\">$i</a></li>";
         }
     }
 
@@ -372,14 +447,14 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         if ($end < $totalPages - 1) {
             $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
         }
-        $html .= "<li class='page-item'><a class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
     }
 
     // Next button
     if ($currentPage >= $totalPages) {
         $html .= '<li class="page-item disabled"><span class="page-link">Next&nbsp;&raquo;</span></li>';
     } else {
-        $html .= "<li class='page-item'><a class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
     }
 
     $html .= '</ul></nav>';

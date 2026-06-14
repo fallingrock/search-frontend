@@ -7,7 +7,7 @@
 <body>
 <h1>Search Help</h1>
 <hr/>
-<?php include_once 'help-content.html' ?>
-<button class="btn btn-primary btn-sm" onclick="window.close()">Close Window</button>
+<?php include_once 'help-content.php' ?>
+<button class="btn btn-primary btn-sm" onclick="window.close()">Close</button>
 </body>
 </html>
