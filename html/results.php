@@ -1,20 +1,21 @@
 <?php
-if (!isset($_GET['query']) || !isset($_GET['listname']) || !isset($_GET['page'])) {
+if (!isset($_GET['query']) || !isset($_GET['listname'])) {
     die("Invalid parameters, please report to david (at) midrange.com");
 }
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
+const LOG_FILE = "../querylog.csv";
 
 //$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
 $query = $_GET['query'];
 $listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
-$fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
-$infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
+$fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+$infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 $dateLimit = filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?? LAST_YEAR;
 $dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_SPECIAL_CHARS) ?? 'desc';
-$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
+$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
 $hitsPerPage = $infiniteScroll ? 40 : 20;
 
@@ -41,15 +42,7 @@ $allLists = ($listname == "all");
 
 $listTitle = $allLists ? "" : strtoupper($listname) . " ";
 
-const LOG_FILE = "../querylog.csv";
-
-if ($page == 1 && !$fromPager) {
-    // first page, log query
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-    $remoteHost = $_SERVER['REMOTE_HOST'] ?? '';
-    $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
-    file_put_contents(LOG_FILE, $text, FILE_APPEND | LOCK_EX);
-}
+logSearch($page, $fromPager, $query);
 
 $locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
 // e.g. "en-US,en;q=0.9,fr;q=0.8"
@@ -118,8 +111,8 @@ $dateFormatter = new IntlDateFormatter(
                             </button>
                         </div>
                         <div class="col-auto">
-                            <i id="info-button" class="bi bi-info-circle" data-bs-toggle="modal"
-                               data-bs-target="#infoButtonModal" title="Search Help"></i>
+                            <i id="help-button" class="bi bi-question-circle" data-bs-toggle="modal"
+                               data-bs-target="#helpButtonModal" title="Search Help"></i>
                         </div>
                         <div class="form-check form-switch col-auto">
                             <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
@@ -176,12 +169,12 @@ $dateFormatter = new IntlDateFormatter(
                     <input type="hidden" name="listname" value="<?= $listname ?>">
                     <input type="hidden" name="page" value=1>
                 </form>
-                <div class="modal fade" id="infoButtonModal" tabindex="-1" aria-labelledby="infoButtonModalLabel"
+                <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
                      aria-hidden="true">
                     <div class="modal-dialog">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="infoButtonModalLabel">Search Help</h1>
+                                <h1 class="modal-title fs-5" id="helpButtonModalLabel">Search Help</h1>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                         aria-label="Close"></button>
                             </div>
@@ -248,6 +241,7 @@ $dateFormatter = new IntlDateFormatter(
             'showPerformanceDetails' => false,
             'attributesToCrop' => array('body'),
             'cropLength' => 20,
+            'cropMarker' => '&hellip;',
             'matchingStrategy' => 'all',
             'hitsPerPage' => $hitsPerPage,
             'page' => $page,
@@ -334,7 +328,7 @@ $urlShowAdvanced = ($showAdvanced ? 'on' : 'off');
     <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
          style="z-index: 9999;">
         <div class="infinite-scroll-request spinner-border" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">Loading&hellip;</span>
         </div>
     </div>
     <p class="infinite-scroll-last text-bg-success"><strong>No more results</strong></p>
@@ -460,6 +454,22 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
     $html .= '</ul></nav>';
 
     return $html;
+}
+
+/**
+ * @param int $page
+ * @param bool $fromPager
+ * @param string $query
+ * @return void
+ */
+function logSearch(int $page, bool $fromPager, string $query): void {
+    if ($page == 1 && !$fromPager) {
+        // first page, log query
+        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+        $remoteHost = $_SERVER['REMOTE_HOST'] ?? '';
+        $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
+        file_put_contents(LOG_FILE, $text, FILE_APPEND | LOCK_EX);
+    }
 }
 
 ?>
