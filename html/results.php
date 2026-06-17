@@ -5,18 +5,18 @@ if (!isset($_GET['query']) || !isset($_GET['listname'])) {
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
-const LOG_FILE = "../querylog.csv";
+$scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
-//$query = filter_input(INPUT_GET, 'query', FILTER_SANITIZE_SPECIAL_CHARS);
-$query = $_GET['query'];
-$listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
-$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
-$fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN) ?? false;
-$infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN) ?? false;
-$dateLimit = filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?? LAST_YEAR;
-$dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_SPECIAL_CHARS) ?? 'desc';
-$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN) ?? false;
-$requireAll = filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN) ?? true;
+$query = (string)filter_input(INPUT_GET, 'query');
+$listname = (string)filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$page = (int)max(filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT), 1);
+$fromPager = (bool)filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
+$infiniteScroll = (bool)filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
+$dateLimit = (int)filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?: LAST_YEAR;
+$dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$dateSort = in_array($dateSort, ['asc', 'desc'], true) ? $dateSort : 'desc';
+$showAdvanced = (bool)filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
+$requireAll = (bool)filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN) ?? true;
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
@@ -85,7 +85,6 @@ $dateFormatter = new IntlDateFormatter(
             display: none;
         }
     </style>
-
 </head>
 <body>
 <div class="container text-center">
@@ -97,7 +96,7 @@ $dateFormatter = new IntlDateFormatter(
     <div class="row align-middle justify-content-center">
         <div class="col-auto">
             <search>
-                <form action="<?= $_SERVER['SCRIPT_NAME'] ?>" method="get">
+                <form action="<?= $scriptName ?>" method="get">
                     <div class="row align-items-center">
                         <div class="col-auto">
                             <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
@@ -128,7 +127,7 @@ $dateFormatter = new IntlDateFormatter(
                                    autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
                                    aria-expanded="false"
                                    aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
-                            <label class="btn xbtn-primary" for="btn-check"><i class="bi bi-gear"></i></label>
+                            <label class="btn" for="btn-check"><i class="bi bi-gear"></i></label>
                         </div>
                     </div>
                     <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
@@ -222,8 +221,7 @@ $dateFormatter = new IntlDateFormatter(
                         }
 
                         updateSearchButton();
-                    })
-                    ;
+                    });
                 </script>
             </search>
         </div>
@@ -244,35 +242,24 @@ $dateFormatter = new IntlDateFormatter(
     # An index is where the documents are stored.
     $index = $client->index('lists');
 
-    $queryParms = array(
-            'attributesToHighlight' => array('body', 'subject'),
-            'highlightPreTag' => '<mark>',
-            'highlightPostTag' => '</mark>',
-            'attributesToRetrieve' => array('body', 'subject', 'url', 'author', 'listname', 'datetime'),
-            'showPerformanceDetails' => false,
-            'attributesToCrop' => array('body'),
+    $filter = $allLists ? null : "listname = $listname";
+    $filter = implode(' AND ', array_filter([$filter, "year >= $dateLimit"]));
+
+    $queryParms = [
+            'filter' => $filter,
+            'attributesToHighlight' => ['body', 'subject'],
+            'attributesToRetrieve' => ['url', 'author', 'listname', 'datetime'],
+            'attributesToCrop' => ['body'],
             'cropLength' => 20,
             'cropMarker' => '&hellip;',
+            'highlightPreTag' => '<mark>',
+            'highlightPostTag' => '</mark>',
+            'showPerformanceDetails' => false,
             'matchingStrategy' => $requireAll ? 'all' : 'last',
             'hitsPerPage' => $hitsPerPage,
             'page' => $page,
-            'sort' => array("datetime:$dateSort"),
-    );
-
-    //    if ($requireAll) {
-    //        $queryParms['matchingStrategy'] = "all";
-    //    }
-
-    if (!$allLists) {
-        $queryParms['filter'] = "listname = $listname";
-    }
-
-    $filters = array_filter([
-            $queryParms['filter'] ?? null,
-            "year >= $dateLimit",
-    ]);
-
-    $queryParms['filter'] = implode(' AND ', $filters);
+            'sort' => ["datetime:$dateSort"],
+    ];
 
     $search_results = $index->search($query, $queryParms);
 
@@ -330,7 +317,7 @@ $dateFormatter = new IntlDateFormatter(
 </div>
 <?php
 $urlParms = [
-        'query' => $encodedQuery,
+        'query' => $query, //encodedQuery,
         'listname' => $listname,
         'fromPager' => true,
         'showAdvanced' => $showAdvanced,
@@ -339,7 +326,7 @@ $urlParms = [
         'requireAll' => $requireAll,
 ];
 
-$urlPattern = $_SERVER['SCRIPT_NAME'] . '?page={page}&' . http_build_query($urlParms);
+$urlPattern = $scriptName . '?page={page}&' . http_build_query($urlParms);
 ?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
@@ -492,7 +479,7 @@ function logSearch(int $page, bool $fromPager, string $query): void {
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $remoteHost = $_SERVER['REMOTE_HOST'] ?? '';
         $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
-        file_put_contents(LOG_FILE, $text, FILE_APPEND | LOCK_EX);
+        file_put_contents("../querylog.csv", $text, FILE_APPEND | LOCK_EX);
     }
 }
 

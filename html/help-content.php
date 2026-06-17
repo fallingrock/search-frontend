@@ -23,6 +23,11 @@ if ($_SERVER['SCRIPT_NAME'] === '/search-help.php') {
         <ul>
             <li>Limit the year content will searched through.</li>
             <li>Sort by date ascending or descending.</li>
+            <li>Require All Terms
+                <ul>
+                    <li>Off: Return pages that contain ANY of the terms.</li>
+                    <li>On: Return only pages that contain ALL of the terms.
+                    </li>
+                </ul>
+            </li>
         </ul>
-    </li>
-</ul>
