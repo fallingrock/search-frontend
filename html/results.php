@@ -11,12 +11,14 @@ const LOG_FILE = "../querylog.csv";
 $query = $_GET['query'];
 $listname = filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_SPECIAL_CHARS);
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT) ?? 1;
-$fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-$infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+$fromPager = filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN) ?? false;
+$infiniteScroll = filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN) ?? false;
 $dateLimit = filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?? LAST_YEAR;
 $dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_SPECIAL_CHARS) ?? 'desc';
-$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+$showAdvanced = filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN) ?? false;
+$requireAll = filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN) ?? true;
 
+// if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
 
 require_once 'vendor/autoload.php';
@@ -163,11 +165,20 @@ $dateFormatter = new IntlDateFormatter(
                                         <label class="btn btn-outline-primary btn-sm" for="sortDesc">Descending</label>
                                     </div>
                                 </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch" role="group" aria-label="Require All Terms">
+                                        <input type="hidden" name="requireAll" value="false">
+                                        <input class="form-check-input" type="checkbox" value="true"
+                                               name="requireAll" id="requireAll" <?= $requireAll ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="requireAll">
+                                            Require All Terms
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <input type="hidden" name="listname" value="<?= $listname ?>">
-                    <input type="hidden" name="page" value=1>
+                        <input type="hidden" name="listname" value="<?= $listname ?>">
+                        <input type="hidden" name="page" value=1>
                 </form>
                 <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
                      aria-hidden="true">
@@ -242,11 +253,15 @@ $dateFormatter = new IntlDateFormatter(
             'attributesToCrop' => array('body'),
             'cropLength' => 20,
             'cropMarker' => '&hellip;',
-            'matchingStrategy' => 'all',
+            'matchingStrategy' => $requireAll ? 'all' : 'last',
             'hitsPerPage' => $hitsPerPage,
             'page' => $page,
             'sort' => array("datetime:$dateSort"),
     );
+
+    //    if ($requireAll) {
+    //        $queryParms['matchingStrategy'] = "all";
+    //    }
 
     if (!$allLists) {
         $queryParms['filter'] = "listname = $listname";
@@ -314,13 +329,22 @@ $dateFormatter = new IntlDateFormatter(
     </ul>
 </div>
 <?php
-$urlShowAdvanced = ($showAdvanced ? 'on' : 'off');
+$urlParms = [
+        'query' => $encodedQuery,
+        'listname' => $listname,
+        'fromPager' => true,
+        'showAdvanced' => $showAdvanced,
+        'dateLimit' => $dateLimit,
+        'dateSort' => $dateSort,
+        'requireAll' => $requireAll,
+];
+
+$urlPattern = $_SERVER['SCRIPT_NAME'] . '?page={page}&' . http_build_query($urlParms);
 ?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
         <div class="col-auto">
-            <?= renderPagination($currentPage, $totalPages, MAX_LINKS_ON_PAGER,
-                    "{$_SERVER['SCRIPT_NAME']}?page={page}&query=$encodedQuery&listname=$listname&fromPager=true&showAdvanced=$urlShowAdvanced&dateLimit=$dateLimit&dateSort=$dateSort") ?>
+            <?= renderPagination($currentPage, $totalPages, MAX_LINKS_ON_PAGER, $urlPattern) ?>
         </div>
     </div>
 </div>
