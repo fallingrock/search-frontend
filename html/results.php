@@ -38,6 +38,13 @@ try {
 $meilisearch_key = $properties->get('meilisearch_key');
 $meilisearch_url = $properties->get('meilisearch_url');
 
+// make sure the listname is valid
+$validLists = explode(",", $properties->get('valid_lists'));
+
+if (!in_array($listname, $validLists)) {
+    die('Invalid listname');
+}
+
 $baseurl = $properties->get('base_url');
 
 $allLists = ($listname == "all");
@@ -351,7 +358,7 @@ $urlPattern = $scriptName . '?page={page}&' . http_build_query($urlParms);
 <?php
 if (!$infiniteScroll) {
     ?>
-    <div class="container text-center">
+    <div class="container text-center hidden-print">
         <?php
         if (!$allLists) {
             ?>
