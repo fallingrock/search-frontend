@@ -415,6 +415,8 @@ if (!$infiniteScroll) {
  * @param string $urlPattern URL with {page} placeholder, e.g. '/items?page={page}'
  */
 function renderPagination(int $currentPage, int $totalPages, int $maxLinks, string $urlPattern): string {
+    $responsive = 'd-none d-sm-block';
+
     // Calculate the window of page numbers to display
     $half = (int)floor($maxLinks / 2);
     $start = max(1, $currentPage - $half);
@@ -439,9 +441,9 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
 
     // First page + ellipsis
     if ($start > 1) {
-        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url(1)}\">1</a></li>";
+        $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url(1)}\">1</a></li>";
         if ($start > 2) {
-            $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
+            $html .= "<li class='ellipsis $responsive'><span class='page-link'>&hellip;</span></li>";
         }
     }
 
@@ -450,16 +452,16 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         if ($i === $currentPage) {
             $html .= "<li class=\"page-item active pagination__current\"><span class=\"page-link\">$i</span></li>";
         } else {
-            $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($i)}\">$i</a></li>";
+            $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url($i)}\">$i</a></li>";
         }
     }
 
     // Ellipsis + last page
     if ($end < $totalPages) {
         if ($end < $totalPages - 1) {
-            $html .= '<li class="ellipsis"><span class="page-link">&hellip;</span></li>';
+            $html .= "<li class='ellipsis $responsive'><span class='page-link'>&hellip;</span></li>";
         }
-        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
+        $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
     }
 
     // Next button
