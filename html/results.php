@@ -51,7 +51,7 @@ $allLists = ($listname == "all");
 
 $listTitle = $allLists ? "" : strtoupper($listname) . " ";
 
-logSearch($page, $fromPager, $query);
+logSearch();
 
 $locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
 // e.g. "en-US,en;q=0.9,fr;q=0.8"
@@ -474,18 +474,15 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
     return $html;
 }
 
-/**
- * @param int $page
- * @param bool $fromPager
- * @param string $query
- * @return void
- */
-function logSearch(int $page, bool $fromPager, string $query): void {
+function logSearch(): void {
+    global $listname, $page, $fromPager, $query;
+
     if ($page == 1 && !$fromPager) {
         // first page, log query
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $remoteHost = $_SERVER['REMOTE_HOST'] ?? '';
-        $text = sprintf("%s,%s,%s,%s\n", date('Y-m-d H:i:s'), $query, $remoteHost, $userAgent);
+        $currentDate = date('Y-m-d H:i:s');
+        $text = sprintf("%s,%s,\"%s\",%s,\"%s\"\n", $currentDate, $listname, $query, $remoteHost, $userAgent);
         file_put_contents("../querylog.csv", $text, FILE_APPEND | LOCK_EX);
     }
 }
