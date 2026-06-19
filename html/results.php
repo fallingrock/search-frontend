@@ -131,12 +131,12 @@ function translateBoolean(bool $boolValue, string $content): string {
                             </div>
                             <div class="col-auto">
                                 <input class="form-control" type="search" id="search-input" name="query"
-                                       value="<?= htmlspecialchars($query) ?>" placeholder="Search..."
-                                       title="Double quote phrases, minus to exclude">
+                                       value="<?= htmlspecialchars($query) ?>" placeholder="Search...">
                             </div>
                             <div class="col-auto">
                                 <button class="btn btn-primary" id="search-button" type="submit" disabled><i
-                                            class="bi bi-search"></i>&nbsp;Search
+                                            class="bi bi-search"></i><span
+                                            class="d-none d-lg-inline">&nbsp;Search</span>
                                 </button>
                             </div>
                             <div class="col-auto">
@@ -155,14 +155,16 @@ function translateBoolean(bool $boolValue, string $content): string {
                                        autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
                                        aria-expanded="false"
                                        aria-controls="advancedOptions" <?= translateBoolean($showAdvanced, 'checked') ?>>
-                                <label class="btn" for="btn-check"><i class="bi bi-gear"></i></label>
+                                <label class="btn" for="btn-check"><i title="Advanced Options"
+                                                                      class="bi bi-gear"></i></label>
                             </div>
                         </div>
                         <div class="collapse <?= translateBoolean($showAdvanced, 'show') ?>" id="advancedOptions">
                             <div class="card card-body">
                                 <div class="row">
                                     <div class="col-auto">
-                                        <label for="date-limit" class="col-form-label">Search through (year):</label>
+                                        <label for="date-limit" class="col-form-label">Search through<span
+                                                    class="d-none d-lg-inline"> (year)</span>:</label>
                                     </div>
                                     <div class="col-auto">
                                         <select class="form-control" name="dateLimit" id="date-limit">
@@ -185,12 +187,14 @@ function translateBoolean(bool $boolValue, string $content): string {
                                                    value="asc" id="sortAsc"
                                                    autocomplete="off" <?= translateBoolean($dateSort === 'asc', 'checked') ?>>
                                             <label class="btn btn-outline-primary btn-sm"
-                                                   for="sortAsc">Ascending</label>
+                                                   for="sortAsc">Asc<span
+                                                        class="d-none d-lg-inline">ending</span></label>
                                             <input type="radio" class="btn-check" name="dateSort"
                                                    value="desc" id="sortDesc"
                                                    autocomplete="off" <?= translateBoolean($dateSort === 'desc', 'checked') ?>>
                                             <label class="btn btn-outline-primary btn-sm"
-                                                   for="sortDesc">Descending</label>
+                                                   for="sortDesc">Desc<span
+                                                        class="d-none d-lg-inline">ending</span></label>
                                         </div>
                                     </div>
                                     <div class="col-auto">
@@ -200,7 +204,8 @@ function translateBoolean(bool $boolValue, string $content): string {
                                                    name="requireAll"
                                                    id="requireAll" <?= translateBoolean($requireAll, 'checked') ?>>
                                             <label class="form-check-label" for="requireAll">
-                                                Require All Terms
+                                                Require All<span
+                                                        class="d-none d-lg-inline"> Terms</span>
                                             </label>
                                         </div>
                                     </div>
