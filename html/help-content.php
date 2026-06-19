@@ -31,3 +31,5 @@ if ($_SERVER['SCRIPT_NAME'] === '/search-help.php') {
                 </ul>
             </li>
         </ul>
+    </li>
+</ul>
