@@ -1,7 +1,7 @@
 <?php
 if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
     // reject if the user is trying to access the search page directly,
-    http_response_code(400);
+    http_response_code(404);
     exit(0);
 }
 

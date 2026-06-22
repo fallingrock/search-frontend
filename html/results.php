@@ -65,17 +65,6 @@ $dateFormatter = new IntlDateFormatter(
         IntlDateFormatter::NONE   // time style
 );
 
-
-/**
- * Translate boolean value to content
- * @param $boolValue boolean value to be translated
- * @param $content string to be returned if $boolValue is true
- * @return string content if boolValue is true, otherwise an empty string
- */
-function translateBoolean(bool $boolValue, string $content): string {
-    return $boolValue ? $content : "";
-}
-
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -114,7 +103,7 @@ function translateBoolean(bool $boolValue, string $content): string {
     </style>
 </head>
 <body>
-<header class="xis-sticky">
+<header>
     <div class="container text-center">
         <div class="row justify-content-center">
             <div class="col-auto">
@@ -146,9 +135,7 @@ function translateBoolean(bool $boolValue, string $content): string {
                             <div class="form-check form-switch col-auto">
                                 <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
                                        id="useInfiniteScroll" <?= translateBoolean($infiniteScroll, 'checked') ?>>
-                                <label class="form-check-label" for="useInfiniteScroll">
-                                    Infinite Scroll
-                                </label>
+                                <label class="form-check-label" for="useInfiniteScroll">Infinite Scroll</label>
                             </div>
                             <div class="col-auto">
                                 <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
@@ -315,7 +302,7 @@ function translateBoolean(bool $boolValue, string $content): string {
                         status: '.page-load-status',
                         history: 'replace',
                         hideNav: '.navigation-bar',
-                        debug: true,
+                        debug: false,
                     });
                 }
             }
@@ -359,7 +346,7 @@ $urlParms = [
         'requireAll' => $requireAll,
 ];
 
-$urlPattern = $scriptName . '?page={page}&' . http_build_query($urlParms);
+$urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 ?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
@@ -431,8 +418,19 @@ if (!$infiniteScroll) {
         });
     });
 </script>
-
+</body>
+</html>
 <?php
+/**
+ * Translate boolean value to content
+ * @param $boolValue boolean value to be translated
+ * @param $content string to be returned if $boolValue is true
+ * @return string content if boolValue is true, otherwise an empty string
+ */
+function translateBoolean(bool $boolValue, string $content): string {
+    return $boolValue ? $content : "";
+}
+
 /**
  * Renders a pagination bar.
  *
@@ -517,5 +515,4 @@ function logSearch(): void {
 }
 
 ?>
-</body>
-</html>
+
