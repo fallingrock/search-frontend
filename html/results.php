@@ -120,10 +120,10 @@ $dateFormatter = new IntlDateFormatter(
                             </div>
                             <div class="col-auto">
                                 <input class="form-control" type="search" id="search-input" name="query"
-                                       value="<?= htmlspecialchars($query) ?>" placeholder="Search...">
+                                       value="<?= htmlspecialchars($query) ?>" placeholder="Search..." required>
                             </div>
                             <div class="col-auto">
-                                <button class="btn btn-primary" id="search-button" type="submit" disabled><i
+                                <button class="btn btn-primary" id="search-button" type="submit"><i
                                             class="bi bi-search"></i><span
                                             class="d-none d-lg-inline">&nbsp;Search</span>
                                 </button>
@@ -211,20 +211,6 @@ $dateFormatter = new IntlDateFormatter(
                                 url.searchParams.set('page', '1');
                                 window.location.href = url.href;
                             });
-
-                            const searchInput = $('#search-input');
-
-                            searchInput.on('input', updateSearchButton);
-
-                            function updateSearchButton() {
-                                // Check if the input is not empty
-                                let isEmpty = searchInput.val().trim() === "";
-
-                                // Set the 'disabled' property based on that condition
-                                $('#search-button').prop('disabled', isEmpty);
-                            }
-
-                            updateSearchButton();
                         });
                     </script>
                 </search>
@@ -318,11 +304,7 @@ $dateFormatter = new IntlDateFormatter(
             $postedTo = htmlspecialchars($hit['listname']);
             $subject = trim($hit['_formatted']['subject']);
             $body = trim($hit['_formatted']['body']);
-            try {
-                $datetime = $dateFormatter->format(new DateTime($hit['datetime']));
-            } catch (Exception $e) {
-                $datetime = "";
-            }
+            $datetime = formatDate($hit['datetime']);
             ?>
             <li class="post">
                 <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
@@ -368,33 +350,19 @@ $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 <?php
 }
 ?>
-<?php
-if (!$infiniteScroll) {
-    ?>
+<footer class="container <?= translateBoolean($infiniteScroll, "d-none") ?>">
     <div class="container text-center hidden-print">
-        <?php
-        if (!$allLists) {
-            ?>
-            <a href="<?= "$baseurl/$listname" ?>">Return to <?= $listTitle ?></a>
-            <?php
-        } else {
-            ?>
-            <a href="<?= $baseurl ?>">Return to archive</a>
-            <?php
-        }
-        ?>
+        <a href="<?= $baseurl ?>/<?= translateBoolean(!$allLists, $listname) ?>">Return
+            to <?= $allLists ? "archive" : $listTitle ?></a>
     </div>
     <div class="container hidden-print">
         <p class="fs-6 fw-lighter"><em>Processing time: <?= $search_results->getProcessingTimeMs() ?> ms</em></p>
     </div>
-    <?php
-}
-?>
+</footer>
 <div class="hidden-print">
     <a id="scrollup"><i class="bi bi-arrow-up-circle" title="Return to top" style="font-size: 2rem;"></i></a>
-    <a id="returnToList" href='https://archive.midrange.com/<?= translateBoolean(!$allLists, $listname) ?>'
-       class="text-body"><i
-                class="bi bi-skip-backward" title="Return to list" style="font-size: 2rem;"></i></a>
+    <a id="returnToList" href='<?= $baseurl ?>/<?= translateBoolean(!$allLists, $listname) ?>'
+       class="text-body"><i class="bi bi-skip-backward" title="Return to list" style="font-size: 2rem;"></i></a>
 </div>
 <script>
     $(function () {
@@ -421,6 +389,24 @@ if (!$infiniteScroll) {
 </body>
 </html>
 <?php
+/*
+ * Format a date string into a human-readable format.
+ *
+ * @param string $timestamp The date string to format.
+ * @return string The formatted date string.
+ */
+function formatDate(string $timestamp): string {
+    global $dateFormatter;
+
+    try {
+        $datetime = $dateFormatter->format(new DateTime($timestamp));
+    } catch (Exception $e) {
+        $datetime = "";
+    }
+
+    return $datetime;
+}
+
 /**
  * Translate boolean value to content
  * @param $boolValue boolean value to be translated
