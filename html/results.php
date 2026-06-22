@@ -493,7 +493,7 @@ function logSearch(): void {
     if ($page == 1 && !$fromPager) {
         // first page, log query
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-        $remoteHost = $_SERVER['REMOTE_HOST'] ?? '';
+        $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
         $currentDate = date('Y-m-d H:i:s');
         $text = sprintf("%s,%s,\"%s\",%s,\"%s\"\n", $currentDate, $listname, $query, $remoteHost, $userAgent);
         file_put_contents("../querylog.csv", $text, FILE_APPEND | LOCK_EX);
