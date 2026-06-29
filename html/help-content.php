@@ -33,3 +33,8 @@ if ($_SERVER['SCRIPT_NAME'] === '/search-help.php') {
         </ul>
     </li>
 </ul>
+<div class="text-start alert alert-info" role="alert">
+    <h4 class="alert-heading">NOTE:</h4>
+    The search engine is still under development. If you observe any issues, or have specific suggestions, please
+    contact david (at) midrange.com.
+</div>

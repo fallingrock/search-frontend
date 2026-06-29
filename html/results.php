@@ -49,7 +49,7 @@ $baseurl = $properties->get('base_url');
 
 $allLists = ($listname == "all");
 
-$listTitle = translateBoolean(!$allLists, strtoupper($listname)) . " ";
+$listTitle = (!$allLists ? strtoupper($listname) : '') . " ";
 
 logSearch();
 
@@ -107,7 +107,7 @@ $dateFormatter = new IntlDateFormatter(
     <div class="container text-center">
         <div class="row justify-content-center">
             <div class="col-auto">
-                <h1>midrange.com <?= $listTitle ?>archive search</h1>
+                <h1>midrange.com <?= $listTitle ?><span class="d-none d-lg-inline">archive</span> search</h1>
             </div>
         </div>
         <div class="row align-middle justify-content-center">
@@ -134,19 +134,20 @@ $dateFormatter = new IntlDateFormatter(
                             </div>
                             <div class="form-check form-switch col-auto">
                                 <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
-                                       id="useInfiniteScroll" <?= translateBoolean($infiniteScroll, 'checked') ?>>
-                                <label class="form-check-label" for="useInfiniteScroll">Infinite Scroll</label>
+                                       id="useInfiniteScroll" <?= $infiniteScroll ? 'checked' : '' ?>>
+                                <label class="form-check-label" for="useInfiniteScroll">Inf<span
+                                            class="d-none d-lg-inline">inite</span> Scroll</label>
                             </div>
                             <div class="col-auto">
                                 <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
                                        autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
                                        aria-expanded="false"
-                                       aria-controls="advancedOptions" <?= translateBoolean($showAdvanced, 'checked') ?>>
+                                       aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
                                 <label class="btn" for="btn-check"><i title="Advanced Options"
                                                                       class="bi bi-gear"></i></label>
                             </div>
                         </div>
-                        <div class="collapse <?= translateBoolean($showAdvanced, 'show') ?>" id="advancedOptions">
+                        <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
                             <div class="card card-body">
                                 <div class="row">
                                     <div class="col-auto">
@@ -172,13 +173,13 @@ $dateFormatter = new IntlDateFormatter(
                                         <div class="btn-group" role="group" aria-label="Date sort">
                                             <input type="radio" class="btn-check" name="dateSort"
                                                    value="asc" id="sortAsc"
-                                                   autocomplete="off" <?= translateBoolean($dateSort === 'asc', 'checked') ?>>
+                                                   autocomplete="off" <?= $dateSort === 'asc' ? 'checked' : '' ?>>
                                             <label class="btn btn-outline-primary btn-sm"
                                                    for="sortAsc">Asc<span
                                                         class="d-none d-lg-inline">ending</span></label>
                                             <input type="radio" class="btn-check" name="dateSort"
                                                    value="desc" id="sortDesc"
-                                                   autocomplete="off" <?= translateBoolean($dateSort === 'desc', 'checked') ?>>
+                                                   autocomplete="off" <?= $dateSort === 'desc' ? 'checked' : '' ?>>
                                             <label class="btn btn-outline-primary btn-sm"
                                                    for="sortDesc">Desc<span
                                                         class="d-none d-lg-inline">ending</span></label>
@@ -189,7 +190,7 @@ $dateFormatter = new IntlDateFormatter(
                                             <input type="hidden" name="requireAll" value="false">
                                             <input class="form-check-input" type="checkbox" value="true"
                                                    name="requireAll"
-                                                   id="requireAll" <?= translateBoolean($requireAll, 'checked') ?>>
+                                                   id="requireAll" <?= $requireAll ? 'checked' : '' ?>>
                                             <label class="form-check-label" for="requireAll">
                                                 Require All<span
                                                         class="d-none d-lg-inline"> Terms</span>
@@ -269,8 +270,8 @@ $dateFormatter = new IntlDateFormatter(
 
     $search_results = $index->search($query, $queryParms);
 
-    $totalPages = $search_results->getTotalPages();
-    $currentPage = $search_results->getPage();
+    $totalPages = (int)$search_results->getTotalPages();
+    $currentPage = (int)$search_results->getPage();
     $encodedQuery = htmlspecialchars($query);
 
     if ($totalPages == 0) {
@@ -278,10 +279,10 @@ $dateFormatter = new IntlDateFormatter(
         <strong>No results found</strong>
         <?php
     } else {
-    ?>
-    <script>
-        $(document).ready(function () {
-                if (<?= $infiniteScroll ? 'true' : 'false' ?>) {
+    if ($infiniteScroll) {
+        ?>
+        <script>
+            $(document).ready(function () {
                     $('#post-list').infiniteScroll({
                         path: '.pagination__next',
                         append: '.post',
@@ -291,15 +292,17 @@ $dateFormatter = new IntlDateFormatter(
                         debug: false,
                     });
                 }
-            }
-        );
-    </script>
+            );
+        </script>
+        <?php
+    }
+    ?>
     <ul class="container" id="post-list">
         <?php
         $hits = $search_results->getHits();
         foreach ($hits as $hit) {
             // all values are trusted, meilisearch is providing the content
-            $post_url = $hit['url'];
+            $post_url = (string)$hit['url'];
             $author = htmlspecialchars(trim($hit['author']));
             $postedTo = htmlspecialchars($hit['listname']);
             $subject = trim($hit['_formatted']['subject']);
@@ -349,11 +352,12 @@ $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 </div>
 <?php
 }
+
+$returnUrl = $allLists ? "$baseurl" : "$baseurl/$listname";
 ?>
-<footer class="container <?= translateBoolean($infiniteScroll, "d-none") ?>">
+<footer class="container <?= $infiniteScroll ? "d-none" : '' ?>">
     <div class="container text-center hidden-print">
-        <a href="<?= $baseurl ?>/<?= translateBoolean(!$allLists, $listname) ?>">Return
-            to <?= $allLists ? "archive" : $listTitle ?></a>
+        <a href="<?= $returnUrl ?>">Return to <?= $allLists ? "archive" : $listTitle ?></a>
     </div>
     <div class="container hidden-print">
         <p class="fs-6 fw-lighter"><em>Processing time: <?= $search_results->getProcessingTimeMs() ?> ms</em></p>
@@ -361,7 +365,7 @@ $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 </footer>
 <div class="hidden-print">
     <a id="scrollup"><i class="bi bi-arrow-up-circle" title="Return to top" style="font-size: 2rem;"></i></a>
-    <a id="returnToList" href='<?= $baseurl ?>/<?= translateBoolean(!$allLists, $listname) ?>'
+    <a id="returnToList" href='<?= $returnUrl ?>'
        class="text-body"><i class="bi bi-skip-backward" title="Return to list" style="font-size: 2rem;"></i></a>
 </div>
 <script>
@@ -408,16 +412,6 @@ function formatDate(string $timestamp): string {
 }
 
 /**
- * Translate boolean value to content
- * @param $boolValue boolean value to be translated
- * @param $content string to be returned if $boolValue is true
- * @return string content if boolValue is true, otherwise an empty string
- */
-function translateBoolean(bool $boolValue, string $content): string {
-    return $boolValue ? $content : "";
-}
-
-/**
  * Renders a pagination bar.
  *
  * @param int $currentPage The active page (1-based)
@@ -440,8 +434,10 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
 
     $url = fn(int $page) => str_replace('{page}', $page, $urlPattern);
 
-    $html = '<nav aria-label="Page navigation">';
-    $html .= '<ul class="pagination">';
+    $html = <<<BEGIN
+<nav aria-label="Page navigation">
+<ul class="pagination">
+BEGIN;
 
     // Previous button
     if ($currentPage <= 1) {
@@ -482,7 +478,10 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
     }
 
-    $html .= '</ul></nav>';
+    $html .= <<<END
+</ul>
+</nav>
+END;
 
     return $html;
 }
