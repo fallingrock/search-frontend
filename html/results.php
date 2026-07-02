@@ -23,29 +23,29 @@ $hitsPerPage = $infiniteScroll ? 40 : 20;
 
 require_once 'vendor/autoload.php';
 
-use Jelix\PropertiesFile\Parser;
-use Jelix\PropertiesFile\Properties;
+use Dotenv\Dotenv;
 use Meilisearch\Client;
 
-$properties = new Properties();
-$reader = new Parser();
+// Load our environment variables from the .env file:
+$dotenv = Dotenv::createImmutable(__DIR__ . '/../');
 try {
-    $reader->parseFromFile('../ms-config.properties', $properties);
+    $dotenv->load();
+    $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
 } catch (Exception $e) {
-    die('could not parse config file, please report to david (at) midrange.com');
+    die("Error loading environment variables: {$e->getMessage()}");
 }
 
-$meilisearch_key = $properties->get('meilisearch_key');
-$meilisearch_url = $properties->get('meilisearch_url');
+$meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
+$meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
 
 // make sure the listname is valid
-$validLists = explode(",", $properties->get('valid_lists'));
+$validLists = explode(",", (string)$_ENV['VALID_LISTS']);
 
 if (!in_array($listname, $validLists)) {
     die('Invalid listname');
 }
 
-$baseurl = $properties->get('base_url');
+$baseurl = (string)$_ENV['BASE_URL'];
 
 $allLists = ($listname == "all");
 
@@ -339,7 +339,7 @@ $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 <?php
 }
 
-$returnUrl = $allLists ? "$baseurl" : "$baseurl/$listname";
+$returnUrl = $baseurl . !$allLists ? "/$listname" : '';
 ?>
 <footer class="container <?= $infiniteScroll ? "d-none" : '' ?>">
     <div class="container text-center hidden-print">
@@ -379,15 +379,22 @@ $returnUrl = $allLists ? "$baseurl" : "$baseurl/$listname";
 </body>
 </html>
 <?php
-function renderSearchResult($hit): void {
+/**
+ * Render search result hit
+ *
+ * @param $hit array result hit
+ * @return void
+ */
+function renderSearchResult(array $hit): void {
     global $baseurl, $allLists;
 
     // all values are trusted, meilisearch is providing the content
     $post_url = (string)$hit['url'];
     $author = htmlspecialchars(trim($hit['author']));
     $postedTo = htmlspecialchars($hit['listname']);
-    $subject = trim($hit['_formatted']['subject']);
-    $body = trim($hit['_formatted']['body']);
+    $formatted = $hit['_formatted'];
+    $subject = trim($formatted['subject']);
+    $body = trim($formatted['body']);
     $datetime = formatDate($hit['datetime']);
     ?>
     <li class="post">
@@ -410,7 +417,7 @@ function formatDate(string $timestamp): string {
 
     try {
         $datetime = $dateFormatter->format(new DateTime($timestamp));
-    } /** @noinspection PhpUnusedLocalVariableInspection */ catch (Exception $e) {
+    } catch (Exception) {
         $datetime = "";
     }
 
