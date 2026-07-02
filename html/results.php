@@ -327,12 +327,7 @@ $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
     </div>
 </div>
 <div class="container page-load-status text-center" style="display: none">
-    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
-         style="z-index: 9999;">
-        <div class="infinite-scroll-request spinner-border" role="status">
-            <span class="visually-hidden">Loading&hellip;</span>
-        </div>
-    </div>
+    <p class="infinite-scroll-request text-bg-info">Loading&hellip;</p>
     <p class="infinite-scroll-last text-bg-success"><strong>No more results</strong></p>
     <p class="infinite-scroll-error text-bg-warning">No more pages to load</p>
 </div>
