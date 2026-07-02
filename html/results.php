@@ -147,11 +147,12 @@ $dateFormatter = new IntlDateFormatter(
                                                                       class="bi bi-gear"></i></label>
                             </div>
                         </div>
-                        <div class="collapse <?= $showAdvanced ? 'show' : '' ?>" id="advancedOptions">
+                        <div class="collapse <?= $showAdvanced ? 'show' : '' ?>"
+                             id="advancedOptions">
                             <div class="card card-body">
-                                <div class="row">
+                                <div class="row align-items-center ">
                                     <div class="col-auto">
-                                        <label for="date-limit" class="col-form-label">Search through<span
+                                        <label for="date-limit" class="col-auto col-form-label">Search through<span
                                                     class="d-none d-lg-inline"> (year)</span>:</label>
                                     </div>
                                     <div class="col-auto">
@@ -299,23 +300,8 @@ $dateFormatter = new IntlDateFormatter(
     ?>
     <ul class="container" id="post-list">
         <?php
-        $hits = $search_results->getHits();
-        foreach ($hits as $hit) {
-            // all values are trusted, meilisearch is providing the content
-            $post_url = (string)$hit['url'];
-            $author = htmlspecialchars(trim($hit['author']));
-            $postedTo = htmlspecialchars($hit['listname']);
-            $subject = trim($hit['_formatted']['subject']);
-            $body = trim($hit['_formatted']['body']);
-            $datetime = formatDate($hit['datetime']);
-            ?>
-            <li class="post">
-                <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
-                &mdash; <?= $author ?> <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
-                <br>
-                <?= $body ?>
-            </li>
-            <?php
+        foreach ($search_results->getHits() as $hit) {
+            renderSearchResult($hit);
         }
         ?>
     </ul>
@@ -393,6 +379,26 @@ $returnUrl = $allLists ? "$baseurl" : "$baseurl/$listname";
 </body>
 </html>
 <?php
+function renderSearchResult($hit): void {
+    global $baseurl, $allLists;
+
+    // all values are trusted, meilisearch is providing the content
+    $post_url = (string)$hit['url'];
+    $author = htmlspecialchars(trim($hit['author']));
+    $postedTo = htmlspecialchars($hit['listname']);
+    $subject = trim($hit['_formatted']['subject']);
+    $body = trim($hit['_formatted']['body']);
+    $datetime = formatDate($hit['datetime']);
+    ?>
+    <li class="post">
+        <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
+        &mdash; <?= $author ?> <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
+        <br>
+        <?= $body ?>
+    </li>
+    <?php
+}
+
 /*
  * Format a date string into a human-readable format.
  *
@@ -404,7 +410,7 @@ function formatDate(string $timestamp): string {
 
     try {
         $datetime = $dateFormatter->format(new DateTime($timestamp));
-    } catch (Exception $e) {
+    } /** @noinspection PhpUnusedLocalVariableInspection */ catch (Exception $e) {
         $datetime = "";
     }
 
