@@ -5,12 +5,7 @@ if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
     exit(0);
 }
 
-if ($_SERVER['SCRIPT_NAME'] === '/search-help.php') {
-    // if loaded from the stand alone help page, hide advanced options
-    $advancedClass = 'visually-hidden';
-} else {
-    $advancedClass = '';
-}
+$advancedClass = $_SERVER['SCRIPT_NAME'] === '/search-help.php' ? 'visually-hidden' : '';
 ?>
 <ul class="text-start">
     <li>To search for a phrase, surround in double quotes. Example: <code>"rpg procedure"</code>.</li>
@@ -34,7 +29,7 @@ if ($_SERVER['SCRIPT_NAME'] === '/search-help.php') {
     </li>
 </ul>
 <div class="text-start alert alert-info" role="alert">
-    <h4 class="alert-heading">NOTE:</h4>
-    The search engine is still under development. If you observe any issues, or have specific suggestions, please
-    contact david (at) midrange.com.
+    <p class="fs-6">NOTE:</p>
+    <p>The search engine is still under development. If you observe any issues, or have specific suggestions, please
+        contact search-help (at) midrange.com.</p>
 </div>
