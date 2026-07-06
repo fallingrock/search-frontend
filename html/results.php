@@ -5,6 +5,9 @@ if (!isset($_GET['query']) || !isset($_GET['listname'])) {
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
+const SORTED_ASC = 'asc';
+const SORTED_DESC = 'desc';
+
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
 $query = (string)filter_input(INPUT_GET, 'query');
@@ -14,9 +17,9 @@ $fromPager = (bool)filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN)
 $infiniteScroll = (bool)filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
 $dateLimit = (int)filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?: LAST_YEAR;
 $dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-$dateSort = in_array($dateSort, ['asc', 'desc'], true) ? $dateSort : 'desc';
+$dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
 $showAdvanced = (bool)filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
-$requireAll = (bool)filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN) ?? true;
+$requireAll = filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN) ?: true;
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
@@ -111,127 +114,124 @@ $dateFormatter = new IntlDateFormatter(
             </div>
         </div>
         <div class="row align-middle justify-content-center">
-            <div class="col-auto">
-                <search>
-                    <form action="<?= $scriptName ?>" method="get">
-                        <div class="row align-items-center">
-                            <div class="col-auto">
-                                <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
-                            </div>
-                            <div class="col-auto">
-                                <input class="form-control" type="search" id="search-input" name="query"
-                                       value="<?= htmlspecialchars($query) ?>" placeholder="Search..." required>
-                            </div>
-                            <div class="col-auto">
-                                <button class="btn btn-primary" id="search-button" type="submit"><i
-                                            class="bi bi-search"></i><span
-                                            class="d-none d-lg-inline">&nbsp;Search</span>
-                                </button>
-                            </div>
-                            <div class="col-auto">
-                                <i id="help-button" class="bi bi-question-circle" data-bs-toggle="modal"
-                                   data-bs-target="#helpButtonModal" title="Search Help"></i>
-                            </div>
-                            <div class="form-check form-switch col-auto">
-                                <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
-                                       id="useInfiniteScroll" <?= $infiniteScroll ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="useInfiniteScroll">Inf<span
-                                            class="d-none d-lg-inline">inite</span> Scroll</label>
-                            </div>
-                            <div class="col-auto">
-                                <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
-                                       autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
-                                       aria-expanded="false"
-                                       aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
-                                <label class="btn" for="btn-check"><i title="Advanced Options"
-                                                                      class="bi bi-gear"></i></label>
-                            </div>
+            <search class="col-auto">
+                <form action="<?= $scriptName ?>" method="get">
+                    <div class="row align-items-center">
+                        <div class="col-auto d-none d-lg-inline">
+                            <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
                         </div>
-                        <div class="collapse <?= $showAdvanced ? 'show' : '' ?>"
-                             id="advancedOptions">
-                            <div class="card card-body">
-                                <div class="row align-items-center ">
-                                    <div class="col-auto">
-                                        <label for="date-limit" class="col-auto col-form-label">Search through<span
-                                                    class="d-none d-lg-inline"> (year)</span>:</label>
-                                    </div>
-                                    <div class="col-auto">
-                                        <select class="form-control" name="dateLimit" id="date-limit">
-                                            <option value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
-                                                All
-                                            </option>
-                                            <?php
-                                            for ($year = idate('Y'); $year >= LAST_YEAR; $year--) {
-                                                ?>
-                                                <option value="<?= $year ?>" <?= $dateLimit == $year && $year !== LAST_YEAR ? 'selected' : '' ?>><?= $year ?></option>
-                                                <?php
-                                            }
+                        <div class="col-auto">
+                            <input class="form-control" type="search" id="search-input" name="query"
+                                   value="<?= htmlspecialchars($query) ?>" placeholder="Search..." required>
+                        </div>
+                        <div class="col-auto">
+                            <button class="btn btn-primary btn-block" id="search-button" type="submit"><i
+                                        class="bi bi-search"></i><span
+                                        class="d-none d-lg-inline">&nbsp;Search</span>
+                            </button>
+                        </div>
+                        <div class="col-auto">
+                            <i id="help-button" class="bi bi-question-circle" data-bs-toggle="modal"
+                               data-bs-target="#helpButtonModal" title="Search Help"></i>
+                        </div>
+                        <div class="form-check form-switch col-auto">
+                            <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
+                                   id="useInfiniteScroll" <?= $infiniteScroll ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="useInfiniteScroll">Inf<span
+                                        class="d-none d-lg-inline">inite</span> Scroll</label>
+                        </div>
+                        <div class="col-auto">
+                            <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
+                                   autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
+                                   aria-expanded="false"
+                                   aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
+                            <label class="btn" for="btn-check"><i title="Advanced Options"
+                                                                  class="bi bi-gear"></i></label>
+                        </div>
+                    </div>
+                    <div class="collapse <?= $showAdvanced ? 'show' : '' ?>"
+                         id="advancedOptions">
+                        <div class="card card-body">
+                            <div class="row align-items-center ">
+                                <div class="col-auto">
+                                    <label for="date-limit" class="col-auto col-form-label">Search through<span
+                                                class="d-none d-lg-inline"> (year)</span>:</label>
+                                </div>
+                                <div class="col-auto">
+                                    <select class="form-control" name="dateLimit" id="date-limit">
+                                        <option value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
+                                            All
+                                        </option>
+                                        <?php
+                                        for ($year = idate('Y'); $year >= LAST_YEAR; $year--) {
                                             ?>
-                                        </select>
+                                            <option value="<?= $year ?>" <?= $dateLimit == $year && $year !== LAST_YEAR ? 'selected' : '' ?>><?= $year ?></option>
+                                            <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="col-form-label">Date sort:</span>
+                                    <div class="btn-group" role="group" aria-label="Date sort">
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="<?= SORTED_ASC ?>" id="sortAsc"
+                                               autocomplete="off" <?= $dateSort === SORTED_ASC ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm"
+                                               for="sortAsc">Asc<span
+                                                    class="d-none d-lg-inline">ending</span></label>
+                                        <input type="radio" class="btn-check" name="dateSort"
+                                               value="<?= SORTED_DESC ?>" id="sortDesc"
+                                               autocomplete="off" <?= $dateSort === SORTED_DESC ? 'checked' : '' ?>>
+                                        <label class="btn btn-outline-primary btn-sm"
+                                               for="sortDesc">Desc<span
+                                                    class="d-none d-lg-inline">ending</span></label>
                                     </div>
-                                    <div class="col-auto">
-                                        <span class="col-form-label">Date sort:</span>
-                                        <div class="btn-group" role="group" aria-label="Date sort">
-                                            <input type="radio" class="btn-check" name="dateSort"
-                                                   value="asc" id="sortAsc"
-                                                   autocomplete="off" <?= $dateSort === 'asc' ? 'checked' : '' ?>>
-                                            <label class="btn btn-outline-primary btn-sm"
-                                                   for="sortAsc">Asc<span
-                                                        class="d-none d-lg-inline">ending</span></label>
-                                            <input type="radio" class="btn-check" name="dateSort"
-                                                   value="desc" id="sortDesc"
-                                                   autocomplete="off" <?= $dateSort === 'desc' ? 'checked' : '' ?>>
-                                            <label class="btn btn-outline-primary btn-sm"
-                                                   for="sortDesc">Desc<span
-                                                        class="d-none d-lg-inline">ending</span></label>
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <div class="form-check form-switch" role="group" aria-label="Require All Terms">
-                                            <input type="hidden" name="requireAll" value="false">
-                                            <input class="form-check-input" type="checkbox" value="true"
-                                                   name="requireAll"
-                                                   id="requireAll" <?= $requireAll ? 'checked' : '' ?>>
-                                            <label class="form-check-label" for="requireAll">
-                                                Require All<span
-                                                        class="d-none d-lg-inline"> Terms</span>
-                                            </label>
-                                        </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch" role="group" aria-label="Require All Terms">
+                                        <input type="hidden" name="requireAll" value="false">
+                                        <input class="form-check-input" type="checkbox" value="true"
+                                               name="requireAll"
+                                               id="requireAll" <?= $requireAll ? 'checked' : '' ?>>
+                                        <label class="form-check-label" for="requireAll">
+                                            Require All<span
+                                                    class="d-none d-lg-inline"> Terms</span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
-                            <input type="hidden" name="listname" value="<?= $listname ?>">
-                            <input type="hidden" name="page" value=1>
-                    </form>
-                    <script>
-                        $(document).ready(function () {
-                            $('#useInfiniteScroll').on('change', () => {
-                                let url = new URL(window.location.href);
-                                // toggle infinite scroll
-                                url.searchParams.set('infiniteScroll', <?= $infiniteScroll ? 'false' : 'true' ?>);
-                                // start back at page 1
-                                url.searchParams.set('page', '1');
-                                window.location.href = url.href;
-                            });
+                        </div>
+                        <input type="hidden" name="listname" value="<?= $listname ?>">
+                        <input type="hidden" name="page" value=1>
+                </form>
+                <script>
+                    $(document).ready(function () {
+                        $('#useInfiniteScroll').on('change', () => {
+                            let url = new URL(window.location.href);
+                            // toggle infinite scroll
+                            url.searchParams.set('infiniteScroll', $('#useInfiniteScroll').is(':checked'));
+                            // start back at page 1
+                            url.searchParams.set('page', '1');
+                            window.location.href = url.href;
                         });
-                    </script>
-                </search>
-                <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
-                     aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h1 class="modal-title fs-5" id="helpButtonModalLabel">Search Help</h1>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                        aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body">
-                                <?php include_once 'help-content.php' ?>
-                            </div>
+                    });
+                </script>
+            </search>
+            <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h1 class="modal-title fs-5" id="helpButtonModalLabel">Search Help</h1>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <?php include_once 'help-content.php' ?>
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
