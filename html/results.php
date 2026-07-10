@@ -1,6 +1,6 @@
 <?php
 if (!isset($_GET['query']) || !isset($_GET['listname'])) {
-    die("Invalid parameters, please report to david (at) midrange.com");
+    fatalError("Invalid parameters");
 }
 
 const MAX_LINKS_ON_PAGER = 10;
@@ -28,6 +28,7 @@ require_once 'vendor/autoload.php';
 
 use Dotenv\Dotenv;
 use Meilisearch\Client;
+use PH7\JustHttp\StatusCode;
 
 // Load our environment variables from the .env file:
 $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
@@ -35,7 +36,7 @@ try {
     $dotenv->load();
     $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
 } catch (Exception $e) {
-    die("Error loading environment variables: {$e->getMessage()}");
+    fatalError("Error loading environment variables: {$e->getMessage()}");
 }
 
 $meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
@@ -45,7 +46,7 @@ $meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
 $validLists = explode(",", (string)$_ENV['VALID_LISTS']);
 
 if (!in_array($listname, $validLists)) {
-    die('Invalid listname');
+    fatalError("Invalid listname: $listname");
 }
 
 $baseurl = (string)$_ENV['BASE_URL'];
@@ -53,6 +54,21 @@ $baseurl = (string)$_ENV['BASE_URL'];
 $allLists = ($listname == "all");
 
 $listTitle = (!$allLists ? strtoupper($listname) : '') . " ";
+
+$msClient = new Client($meilisearch_url, $meilisearch_key);
+
+if (!$msClient->isHealthy()) {
+    logSearch("Meilisearch at $meilisearch_url not healthy");
+    http_response_code(StatusCode::SERVICE_UNAVAILABLE);
+    ?>
+    <h1>503 Service Unavalable</h1>
+    <p>The search engine is temporarily unavailable, please try again later.</p>
+    <p>If this continues, please contact david (at) midrange.com.</p>
+    <?php
+
+    exit;
+}
+
 
 logSearch();
 
@@ -237,14 +253,8 @@ $dateFormatter = new IntlDateFormatter(
     <h1>Search Results</h1>
 
     <?php
-    $client = new Client($meilisearch_url, $meilisearch_key);
-
-    if (!$client->isHealthy()) {
-        die("The search engine is temporarily unavailable, please try again later.");
-    }
-
     # An index is where the documents are stored.
-    $index = $client->index('lists');
+    $index = $msClient->index('lists');
 
     $filter = $allLists ? null : "listname = $listname";
     $filter = implode(' AND ', array_filter([$filter, "year >= $dateLimit"]));
@@ -490,7 +500,13 @@ END;
     return $html;
 }
 
-function logSearch(): void {
+/**
+ * Log a search event with optional message
+ *
+ * @param string $message
+ * @return void
+ */
+function logSearch(string $message = ''): void {
     global $listname, $page, $fromPager, $query;
 
     if ($page == 1 && !$fromPager) {
@@ -498,9 +514,28 @@ function logSearch(): void {
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
         $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
         $currentDate = date('Y-m-d H:i:s');
-        $text = sprintf("%s,%s,\"%s\",%s,\"%s\"\n", $currentDate, $listname, $query, $remoteHost, $userAgent);
+        $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
+                $message);
         file_put_contents("../querylog.csv", $text, FILE_APPEND);
     }
+}
+
+function fatalError(string $error): void {
+    error_log($error);
+    logSearch("Fatal error: $error");
+
+    if (ob_get_level()) {
+        ob_end_clean();
+    }
+
+    http_response_code(StatusCode::INTERNAL_SERVER_ERROR);
+    ?>
+    <h1>500 Internal Server Error</h1>
+    <p>Something went wrong on our end. Please try again later.</p>
+    <p>If this continues, please contact david (at) midrange.com.</p>
+    <?php
+
+    exit;
 }
 
 ?>
