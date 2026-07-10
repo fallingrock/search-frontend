@@ -76,7 +76,6 @@ $dateFormatter = new IntlDateFormatter(
     <?php include_once 'global-headers.php'; ?>
     <script src="https://unpkg.com/infinite-scroll@5/dist/infinite-scroll.pkgd.js"></script>
 
-    <!--suppress CssUnusedSymbol -->
     <style>
         #scrollup {
             width: 50px;
@@ -99,10 +98,6 @@ $dateFormatter = new IntlDateFormatter(
         html {
             scrollbar-gutter: stable;
         }
-
-        body.modal-open {
-            padding-right: 0 !important;
-        }
     </style>
 </head>
 <body>
@@ -122,7 +117,8 @@ $dateFormatter = new IntlDateFormatter(
                         </div>
                         <div class="col-auto">
                             <input class="form-control" type="search" id="search-input" name="query"
-                                   value="<?= htmlspecialchars($query) ?>" placeholder="Search..." required>
+                                   value="<?= htmlspecialchars($query) ?>" placeholder="Search..." autocomplete="off"
+                                   required>
                         </div>
                         <div class="col-auto">
                             <button class="btn btn-primary btn-block" id="search-button" type="submit"><i
@@ -206,7 +202,7 @@ $dateFormatter = new IntlDateFormatter(
                         <input type="hidden" name="page" value=1>
                 </form>
                 <script>
-                    $(document).ready(function () {
+                    $(document).ready(() => {
                         $('#useInfiniteScroll').on('change', () => {
                             let url = new URL(window.location.href);
                             // toggle infinite scroll
@@ -283,7 +279,7 @@ $dateFormatter = new IntlDateFormatter(
     if ($infiniteScroll) {
         ?>
         <script>
-            $(document).ready(function () {
+            $(document).ready(() => {
                     $('#post-list').infiniteScroll({
                         path: '.pagination__next',
                         append: '.post',
@@ -350,10 +346,10 @@ $returnUrl = $baseurl . !$allLists ? "/$listname" : '';
        class="text-body"><i class="bi bi-skip-backward" title="Return to list" style="font-size: 2rem;"></i></a>
 </div>
 <script>
-    $(function () {
+    $(() => {
         //When distance from top = 250px fade button in/out
         if (<?= $infiniteScroll ? 'true' : 'false' ?>) {
-            $(window).scroll(function () {
+            $(window).scroll(() => {
                 if ($(this).scrollTop() > 250) {
                     $('#scrollup').fadeIn(300);
                     $('#returnToList').fadeIn(300);
@@ -365,7 +361,7 @@ $returnUrl = $baseurl . !$allLists ? "/$listname" : '';
         }
 
         //On click scroll to top of page t = 1000ms
-        $('#scrollup').click(function () {
+        $('#scrollup').click(() => {
             $("html, body").animate({scrollTop: 0}, 1000);
             return false;
         });
@@ -503,7 +499,7 @@ function logSearch(): void {
         $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
         $currentDate = date('Y-m-d H:i:s');
         $text = sprintf("%s,%s,\"%s\",%s,\"%s\"\n", $currentDate, $listname, $query, $remoteHost, $userAgent);
-        file_put_contents("../querylog.csv", $text, FILE_APPEND | LOCK_EX);
+        file_put_contents("../querylog.csv", $text, FILE_APPEND);
     }
 }
 

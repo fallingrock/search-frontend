@@ -21,15 +21,14 @@ $advancedClass = $_SERVER['SCRIPT_NAME'] === '/search-help.php' ? 'visually-hidd
             <li>Require All Terms
                 <ul>
                     <li>Off: Return pages that contain ANY of the terms.</li>
-                    <li>On: Return only pages that contain ALL of the terms.
-                    </li>
+                    <li>On: Return only pages that contain ALL of the terms.</li>
                 </ul>
             </li>
         </ul>
     </li>
 </ul>
 <div class="text-start alert alert-info" role="alert">
-    <p class="fs-6">NOTE:</p>
+    <p class="fs-6">Please note:</p>
     <p>The search engine is still under development. If you observe any issues, or have specific suggestions, please
         contact search-help (at) midrange.com.</p>
 </div>
