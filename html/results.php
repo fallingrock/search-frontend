@@ -90,7 +90,7 @@ $dateFormatter = new IntlDateFormatter(
 <head>
     <title><?= $listTitle ?>List Search</title>
     <?php include_once 'global-headers.php'; ?>
-    <script src="https://unpkg.com/infinite-scroll@5/dist/infinite-scroll.pkgd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
 
     <style>
         #scrollup {

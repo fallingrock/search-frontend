@@ -1,0 +1,5 @@
+#Header set Content-Security-Policy "default-src 'unsafe-inline' 'self' https://cdn.jsdelivr.net https://unpkg.com"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "origin"
