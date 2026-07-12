@@ -93,6 +93,10 @@ $dateFormatter = new IntlDateFormatter(
     <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
 
     <style>
+        .disabled:hover {
+            cursor: not-allowed;
+        }
+
         #scrollup {
             width: 50px;
             height: 50px;
@@ -256,8 +260,10 @@ $dateFormatter = new IntlDateFormatter(
     # An index is where the documents are stored.
     $index = $msClient->index('lists');
 
-    $filter = $allLists ? null : "listname = $listname";
-    $filter = implode(' AND ', array_filter([$filter, "year >= $dateLimit"]));
+    $filter = implode(' AND ', array_filter([
+            $allLists ? null : "listname = $listname",
+            "year >= $dateLimit"
+    ]));
 
     $queryParms = [
             'filter' => $filter,
@@ -286,24 +292,21 @@ $dateFormatter = new IntlDateFormatter(
         <strong>No results found</strong>
         <?php
     } else {
-    if ($infiniteScroll) {
-        ?>
-        <script>
-            $(document).ready(() => {
-                    $('#post-list').infiniteScroll({
-                        path: '.pagination__next',
-                        append: '.post',
-                        status: '.page-load-status',
-                        history: 'replace',
-                        hideNav: '.navigation-bar',
-                        debug: false,
-                    });
-                }
-            );
-        </script>
-        <?php
-    }
     ?>
+    <script>
+        if ($('#useInfiniteScroll').is(':checked')) {
+            $(document).ready(() => {
+                $('#post-list').infiniteScroll({
+                    path: '.pagination__next',
+                    append: '.post',
+                    status: '.page-load-status',
+                    history: 'replace',
+                    hideNav: '.navigation-bar',
+                    debug: false,
+                });
+            });
+        }
+    </script>
     <ul class="container" id="post-list">
         <?php
         foreach ($search_results->getHits() as $hit) {
@@ -358,7 +361,7 @@ $returnUrl = $baseurl . !$allLists ? "/$listname" : '';
 <script>
     $(() => {
         //When distance from top = 250px fade button in/out
-        if (<?= $infiniteScroll ? 'true' : 'false' ?>) {
+        if ($('#useInfiniteScroll').is(':checked')) {
             $(window).scroll(() => {
                 if ($(this).scrollTop() > 250) {
                     $('#scrollup').fadeIn(300);
