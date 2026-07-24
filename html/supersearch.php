@@ -141,7 +141,9 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 <body>
 <div class="container-fluid">
     <header class="text-center py-3">
-        <h1>midrange.com super search</h1>
+        <h1>midrange.com super search <sup class="fs-6 text-muted badge bg-info"
+                                           title="This function is in active development. It may break at any moment.">Beta</sup>
+        </h1>
         <form action="<?= $scriptName ?>" method="get" id="search-form">
             <input type="hidden" name="page" value="1">
             <div class="row justify-content-center">
