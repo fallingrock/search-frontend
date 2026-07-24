@@ -26,18 +26,12 @@ $hitsPerPage = $infiniteScroll ? 40 : 20;
 
 require_once 'vendor/autoload.php';
 
-use Dotenv\Dotenv;
 use Meilisearch\Client;
 use PH7\JustHttp\StatusCode;
 
-// Load our environment variables from the .env file:
-$dotenv = Dotenv::createImmutable(__DIR__ . '/../');
-try {
-    $dotenv->load();
-    $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
-} catch (Exception $e) {
-    fatalError("Error loading environment variables: {$e->getMessage()}");
-}
+require_once 'utility.php';
+
+loadEnvironment();
 
 $meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
 $meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
@@ -61,7 +55,7 @@ if (!$msClient->isHealthy()) {
     logSearch("Meilisearch at $meilisearch_url not healthy");
     http_response_code(StatusCode::SERVICE_UNAVAILABLE);
     ?>
-    <h1>503 Service Unavalable</h1>
+    <h1><?= StatusCode::SERVICE_UNAVAILABLE ?> Service Unavalable</h1>
     <p>The search engine is temporarily unavailable, please try again later.</p>
     <p>If this continues, please contact david (at) midrange.com.</p>
     <?php
@@ -69,20 +63,9 @@ if (!$msClient->isHealthy()) {
     exit;
 }
 
-
 logSearch();
 
-$locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
-// e.g. "en-US,en;q=0.9,fr;q=0.8"
-
-// Grab the primary locale
-$primaryLocale = explode(',', $locale)[0]; // "en-US"
-
-$dateFormatter = new IntlDateFormatter(
-        $primaryLocale,
-        IntlDateFormatter::SHORT, // date style
-        IntlDateFormatter::NONE   // time style
-);
+$dateFormatter = getDateFormatter();
 
 ?>
 <!DOCTYPE html>
@@ -92,6 +75,7 @@ $dateFormatter = new IntlDateFormatter(
     <?php include_once 'global-headers.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
 
+    <!--suppress CssUnusedSymbol -->
     <style>
         .disabled:hover {
             cursor: not-allowed;
@@ -382,164 +366,3 @@ $returnUrl = $baseurl . !$allLists ? "/$listname" : '';
 </script>
 </body>
 </html>
-<?php
-/**
- * Render search result hit
- *
- * @param $hit array result hit
- * @return void
- */
-function renderSearchResult(array $hit): void {
-    global $baseurl, $allLists;
-
-    // all values are trusted, meilisearch is providing the content
-    $post_url = (string)$hit['url'];
-    $author = htmlspecialchars(trim($hit['author']));
-    $postedTo = htmlspecialchars($hit['listname']);
-    $formatted = $hit['_formatted'];
-    $subject = trim($formatted['subject']);
-    $body = trim($formatted['body']);
-    $datetime = formatDate($hit['datetime']);
-    ?>
-    <li class="post">
-        <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
-        &mdash; <?= $author ?> <?= $allLists ? " ($postedTo)" : "" ?> <i><?= $datetime ?></i>
-        <br>
-        <?= $body ?>
-    </li>
-    <?php
-}
-
-/*
- * Format a date string into a human-readable format.
- *
- * @param string $timestamp The date string to format.
- * @return string The formatted date string.
- */
-function formatDate(string $timestamp): string {
-    global $dateFormatter;
-
-    try {
-        $datetime = $dateFormatter->format(new DateTime($timestamp));
-    } catch (Exception) {
-        $datetime = "";
-    }
-
-    return $datetime;
-}
-
-/**
- * Renders a pagination bar.
- *
- * @param int $currentPage The active page (1-based)
- * @param int $totalPages Total number of pages
- * @param int $maxLinks Max page number buttons to show (e.g. 7)
- * @param string $urlPattern URL with {page} placeholder, e.g. '/items?page={page}'
- */
-function renderPagination(int $currentPage, int $totalPages, int $maxLinks, string $urlPattern): string {
-    $responsive = 'd-none d-sm-block';
-
-    // Calculate the window of page numbers to display
-    $half = (int)floor($maxLinks / 2);
-    $start = max(1, $currentPage - $half);
-    $end = min($totalPages, $start + $maxLinks - 1);
-
-    // Shift window left if it's too close to the end
-    if (($end - $start + 1) < $maxLinks) {
-        $start = max(1, $end - $maxLinks + 1);
-    }
-
-    $url = fn(int $page) => str_replace('{page}', $page, $urlPattern);
-
-    $html = <<<BEGIN
-<nav aria-label="Page navigation">
-<ul class="pagination">
-BEGIN;
-
-    // Previous button
-    if ($currentPage <= 1) {
-        $html .= '<li class="page-item disabled"><span class="page-link">&laquo;&nbsp;Prev</span></li>';
-    } else {
-        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__prev' href=\"{$url($currentPage - 1)}\">&laquo;&nbsp;Prev</a></li>";
-    }
-
-    // First page + ellipsis
-    if ($start > 1) {
-        $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url(1)}\">1</a></li>";
-        if ($start > 2) {
-            $html .= "<li class='ellipsis $responsive'><span class='page-link'>&hellip;</span></li>";
-        }
-    }
-
-    // Page number buttons
-    for ($i = $start; $i <= $end; $i++) {
-        if ($i === $currentPage) {
-            $html .= "<li class=\"page-item active pagination__current\"><span class=\"page-link\">$i</span></li>";
-        } else {
-            $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url($i)}\">$i</a></li>";
-        }
-    }
-
-    // Ellipsis + last page
-    if ($end < $totalPages) {
-        if ($end < $totalPages - 1) {
-            $html .= "<li class='ellipsis $responsive'><span class='page-link'>&hellip;</span></li>";
-        }
-        $html .= "<li class='page-item $responsive'><a rel='noreferrer' class='page-link' href=\"{$url($totalPages)}\">$totalPages</a></li>";
-    }
-
-    // Next button
-    if ($currentPage >= $totalPages) {
-        $html .= '<li class="page-item disabled"><span class="page-link">Next&nbsp;&raquo;</span></li>';
-    } else {
-        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
-    }
-
-    $html .= <<<END
-</ul>
-</nav>
-END;
-
-    return $html;
-}
-
-/**
- * Log a search event with optional message
- *
- * @param string $message
- * @return void
- */
-function logSearch(string $message = ''): void {
-    global $listname, $page, $fromPager, $query;
-
-    if ($page == 1 && !$fromPager) {
-        // first page, log query
-        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-        $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
-        $currentDate = date('Y-m-d H:i:s');
-        $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-                $message);
-        file_put_contents("../querylog.csv", $text, FILE_APPEND);
-    }
-}
-
-function fatalError(string $error): void {
-    error_log($error);
-    logSearch("Fatal error: $error");
-
-    if (ob_get_level()) {
-        ob_end_clean();
-    }
-
-    http_response_code(StatusCode::INTERNAL_SERVER_ERROR);
-    ?>
-    <h1>500 Internal Server Error</h1>
-    <p>Something went wrong on our end. Please try again later.</p>
-    <p>If this continues, please contact david (at) midrange.com.</p>
-    <?php
-
-    exit;
-}
-
-?>
-
