@@ -46,6 +46,9 @@ if (!$msClient->isHealthy()) {
     exit;
 }
 
+$listname = 'supersearch';
+logSearch();
+
 $dateFormatter = getDateFormatter();
 
 $index = $msClient->index('lists');
