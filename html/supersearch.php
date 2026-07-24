@@ -1,24 +1,23 @@
 <?php
 
-const MAX_LINKS_ON_PAGER = 10;
-const LAST_YEAR = 1997;
+require_once 'utility.php';
+
 const HITS_PER_PAGE = 20;
+
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
-$query = (string)filter_input(INPUT_GET, 'query');
-$selectedLists = filter_input(INPUT_GET, 'lists', FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
-$selectedYears = filter_input(INPUT_GET, 'years', FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY) ?: [];
+$query = (string)filter_input(INPUT_GET, QUERY_PARAM);
+$selectedLists = filter_input(INPUT_GET, LISTS_PARM, FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
+$selectedYears = filter_input(INPUT_GET, YEARS_PARM, FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY) ?: [];
 $selectedYears = array_values(array_filter($selectedYears, fn($year) => is_int($year)));
 $page = (int)max(filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT), 1);
-$fromPager = (bool)filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
+$fromPager = (bool)filter_input(INPUT_GET, FROM_PAGER_PARM, FILTER_VALIDATE_BOOLEAN);
 
 require_once 'vendor/autoload.php';
 
 use Meilisearch\Client;
 use PH7\JustHttp\StatusCode;
-
-require_once 'utility.php';
 
 loadEnvironment();
 
@@ -52,7 +51,7 @@ logSearch();
 
 $dateFormatter = getDateFormatter();
 
-$index = $msClient->index('lists');
+$index = $msClient->index(LISTS_PARM);
 
 $filterParts = array_filter([
         $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "listname = $list", $selectedLists)) . ')' : null,
@@ -84,10 +83,10 @@ $listCounts = $facetDistribution['listname'] ?? [];
 $yearCounts = $facetDistribution['year'] ?? [];
 
 $urlParms = [
-        'query' => $query,
-        'lists' => $selectedLists,
-        'years' => $selectedYears,
-        'fromPager' => true,
+        QUERY_PARAM => $query,
+        LISTS_PARM => $selectedLists,
+        YEARS_PARM => $selectedYears,
+        FROM_PAGER_PARM => true,
 ];
 $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
 

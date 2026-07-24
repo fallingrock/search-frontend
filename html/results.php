@@ -1,25 +1,24 @@
 <?php
-if (!isset($_GET['query']) || !isset($_GET['listname'])) {
+
+require_once 'utility.php';
+
+if (!isset($_GET[QUERY_PARAM]) || !isset($_GET[LISTNAME_PARM])) {
     fatalError("Invalid parameters");
 }
 
-const MAX_LINKS_ON_PAGER = 10;
-const LAST_YEAR = 1997;
-const SORTED_ASC = 'asc';
-const SORTED_DESC = 'desc';
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
-$query = (string)filter_input(INPUT_GET, 'query');
-$listname = (string)filter_input(INPUT_GET, 'listname', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-$page = (int)max(filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT), 1);
-$fromPager = (bool)filter_input(INPUT_GET, 'fromPager', FILTER_VALIDATE_BOOLEAN);
-$infiniteScroll = (bool)filter_input(INPUT_GET, 'infiniteScroll', FILTER_VALIDATE_BOOLEAN);
-$dateLimit = (int)filter_input(INPUT_GET, 'dateLimit', FILTER_VALIDATE_INT) ?: LAST_YEAR;
-$dateSort = filter_input(INPUT_GET, 'dateSort', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$query = (string)filter_input(INPUT_GET, QUERY_PARAM);
+$listname = (string)filter_input(INPUT_GET, LISTNAME_PARM, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$page = (int)max(filter_input(INPUT_GET, PAGE_PARM, FILTER_VALIDATE_INT), 1);
+$fromPager = (bool)filter_input(INPUT_GET, FROM_PAGER_PARM, FILTER_VALIDATE_BOOLEAN);
+$infiniteScroll = (bool)filter_input(INPUT_GET, INFINITE_SCROLL_PARM, FILTER_VALIDATE_BOOLEAN);
+$dateLimit = (int)filter_input(INPUT_GET, DATE_LIMIT_PARM, FILTER_VALIDATE_INT) ?: LAST_YEAR;
+$dateSort = filter_input(INPUT_GET, DATE_SORT_PARM, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
-$showAdvanced = (bool)filter_input(INPUT_GET, 'showAdvanced', FILTER_VALIDATE_BOOLEAN);
-$requireAll = filter_input(INPUT_GET, 'requireAll', FILTER_VALIDATE_BOOLEAN);
+$showAdvanced = (bool)filter_input(INPUT_GET, SHOW_ADVANCED_PARM, FILTER_VALIDATE_BOOLEAN);
+$requireAll = filter_input(INPUT_GET, REQUIRE_ALL_PARAM, FILTER_VALIDATE_BOOLEAN);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
@@ -28,8 +27,6 @@ require_once 'vendor/autoload.php';
 
 use Meilisearch\Client;
 use PH7\JustHttp\StatusCode;
-
-require_once 'utility.php';
 
 loadEnvironment();
 
@@ -252,7 +249,7 @@ $dateFormatter = getDateFormatter();
     $queryParms = [
             'filter' => $filter,
             'attributesToHighlight' => ['body', 'subject'],
-            'attributesToRetrieve' => ['url', 'author', 'listname', 'datetime'],
+            'attributesToRetrieve' => ['url', 'author', LISTNAME_PARM, 'datetime'],
             'attributesToCrop' => ['body'],
             'cropLength' => 20,
             'cropMarker' => '&hellip;',
@@ -261,7 +258,7 @@ $dateFormatter = getDateFormatter();
             'showPerformanceDetails' => false,
             'matchingStrategy' => $requireAll ? 'all' : 'last',
             'hitsPerPage' => $hitsPerPage,
-            'page' => $page,
+            PAGE_PARM => $page,
             'sort' => ["datetime:$dateSort"],
     ];
 
@@ -301,13 +298,13 @@ $dateFormatter = getDateFormatter();
 </div>
 <?php
 $urlParms = [
-        'query' => $query, //encodedQuery,
-        'listname' => $listname,
-        'fromPager' => true,
-        'showAdvanced' => $showAdvanced,
-        'dateLimit' => $dateLimit,
-        'dateSort' => $dateSort,
-        'requireAll' => $requireAll,
+        QUERY_PARAM => $query, //encodedQuery,
+        LISTNAME_PARM => $listname,
+        FROM_PAGER_PARM => true,
+        SHOW_ADVANCED_PARM => $showAdvanced,
+        DATE_LIMIT_PARM => $dateLimit,
+        DATE_SORT_PARM => $dateSort,
+        REQUIRE_ALL_PARAM => $requireAll,
 ];
 
 $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);

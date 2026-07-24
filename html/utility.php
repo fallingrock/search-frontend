@@ -5,6 +5,23 @@ require_once 'vendor/autoload.php';
 use Dotenv\Dotenv;
 use PH7\JustHttp\StatusCode;
 
+const QUERY_PARAM = 'query';
+const LISTS_PARM = 'lists';
+const YEARS_PARM = 'years';
+const FROM_PAGER_PARM = 'fromPager';
+const LISTNAME_PARM = 'listname';
+const PAGE_PARM = 'page';
+const INFINITE_SCROLL_PARM = 'infiniteScroll';
+const DATE_LIMIT_PARM = 'dateLimit';
+const DATE_SORT_PARM = 'dateSort';
+const SHOW_ADVANCED_PARM = 'showAdvanced';
+const REQUIRE_ALL_PARAM = 'requireAll';
+
+const MAX_LINKS_ON_PAGER = 10;
+const LAST_YEAR = 1997;
+const SORTED_ASC = 'asc';
+const SORTED_DESC = 'desc';
+
 function loadEnvironment(): void {
     $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
     try {
@@ -114,7 +131,7 @@ BEGIN;
     if ($currentPage >= $totalPages) {
         $html .= '<li class="page-item disabled"><span class="page-link">Next&nbsp;&raquo;</span></li>';
     } else {
-        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
+        $html .= "<li class='page-item'><a rel='noreferrer' class='page-link pagination__next' href=\"{$url($currentPage + 1)}\">Next&nbsp;&raquo;</a></li>";
     }
 
     $html .= <<<END
