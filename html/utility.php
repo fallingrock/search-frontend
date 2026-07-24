@@ -44,15 +44,17 @@ function renderSearchResult(array $hit): void {
 function logSearch(string $message = ''): void {
     global $listname, $page, $fromPager, $query;
 
-    if ($page == 1 && !$fromPager) {
-        // first page, log query
-        $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-        $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
-        $currentDate = date('Y-m-d H:i:s');
-        $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-            $message);
-        file_put_contents("../querylog.csv", $text, FILE_APPEND);
+    if (strlen($query) === 0 || $page > 1 || $fromPager) {
+        return;
     }
+
+    // first page, log query
+    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+    $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
+    $currentDate = date('Y-m-d H:i:s');
+    $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
+        $message);
+    file_put_contents("../querylog.csv", $text, FILE_APPEND);
 }
 
 /**
