@@ -2,23 +2,22 @@
 
 require_once 'utility.php';
 
-if (!isset($_GET[QUERY_PARAM]) || !isset($_GET[LISTNAME_PARM])) {
+if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
     fatalError("Invalid parameters");
 }
 
-
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
-$query = (string)filter_input(INPUT_GET, QUERY_PARAM);
-$listname = (string)filter_input(INPUT_GET, LISTNAME_PARM, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-$page = (int)max(filter_input(INPUT_GET, PAGE_PARM, FILTER_VALIDATE_INT), 1);
-$fromPager = (bool)filter_input(INPUT_GET, FROM_PAGER_PARM, FILTER_VALIDATE_BOOLEAN);
-$infiniteScroll = (bool)filter_input(INPUT_GET, INFINITE_SCROLL_PARM, FILTER_VALIDATE_BOOLEAN);
-$dateLimit = (int)filter_input(INPUT_GET, DATE_LIMIT_PARM, FILTER_VALIDATE_INT) ?: LAST_YEAR;
-$dateSort = filter_input(INPUT_GET, DATE_SORT_PARM, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$query = (string)filter_input(INPUT_GET, PARM_QUERY);
+$listname = (string)filter_input(INPUT_GET, PARM_LISTNAME, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
+$fromPager = (bool)filter_input(INPUT_GET, PARM_FROM_PAGER, FILTER_VALIDATE_BOOLEAN);
+$infiniteScroll = (bool)filter_input(INPUT_GET, PARM_INFINITE_SCROLL, FILTER_VALIDATE_BOOLEAN);
+$dateLimit = (int)filter_input(INPUT_GET, PARM_DATE_LIMIT, FILTER_VALIDATE_INT) ?: LAST_YEAR;
+$dateSort = filter_input(INPUT_GET, PARM_DATE_SORT, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
-$showAdvanced = (bool)filter_input(INPUT_GET, SHOW_ADVANCED_PARM, FILTER_VALIDATE_BOOLEAN);
-$requireAll = filter_input(INPUT_GET, REQUIRE_ALL_PARAM, FILTER_VALIDATE_BOOLEAN);
+$showAdvanced = (bool)filter_input(INPUT_GET, PARM_SHOW_ADVANCED, FILTER_VALIDATE_BOOLEAN);
+$requireAll = filter_input(INPUT_GET, PARM_REQUIRE_ALL, FILTER_VALIDATE_BOOLEAN);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
@@ -246,21 +245,12 @@ $dateFormatter = getDateFormatter();
             "year >= $dateLimit"
     ]));
 
-    $queryParms = [
-            'filter' => $filter,
-            'attributesToHighlight' => ['body', 'subject'],
-            'attributesToRetrieve' => ['url', 'author', LISTNAME_PARM, 'datetime'],
-            'attributesToCrop' => ['body'],
-            'cropLength' => 20,
-            'cropMarker' => '&hellip;',
-            'highlightPreTag' => '<mark>',
-            'highlightPostTag' => '</mark>',
-            'showPerformanceDetails' => false,
-            'matchingStrategy' => $requireAll ? 'all' : 'last',
-            'hitsPerPage' => $hitsPerPage,
-            PAGE_PARM => $page,
-            'sort' => ["datetime:$dateSort"],
-    ];
+    $queryParms = getCommonSearchParms();
+    $queryParms[MS_FILTER] = $filter;
+    $queryParms[MS_MATCHING_STRATEGY] = $requireAll ? 'all' : 'last';
+    $queryParms[MS_HITS_PER_PAGE] = $hitsPerPage;
+    $queryParms[MS_PAGE] = $page;
+    $queryParms[MS_SORT] = [FIELD_DATETIME . ':' . $dateSort];
 
     $search_results = $index->search($query, $queryParms);
 
@@ -298,13 +288,13 @@ $dateFormatter = getDateFormatter();
 </div>
 <?php
 $urlParms = [
-        QUERY_PARAM => $query, //encodedQuery,
-        LISTNAME_PARM => $listname,
-        FROM_PAGER_PARM => true,
-        SHOW_ADVANCED_PARM => $showAdvanced,
-        DATE_LIMIT_PARM => $dateLimit,
-        DATE_SORT_PARM => $dateSort,
-        REQUIRE_ALL_PARAM => $requireAll,
+        PARM_QUERY => $query, //encodedQuery,
+        PARM_LISTNAME => $listname,
+        PARM_FROM_PAGER => true,
+        PARM_SHOW_ADVANCED => $showAdvanced,
+        PARM_DATE_LIMIT => $dateLimit,
+        PARM_DATE_SORT => $dateSort,
+        PARM_REQUIRE_ALL => $requireAll,
 ];
 
 $urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);

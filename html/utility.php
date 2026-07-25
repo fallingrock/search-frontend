@@ -5,17 +5,32 @@ require_once 'vendor/autoload.php';
 use Dotenv\Dotenv;
 use PH7\JustHttp\StatusCode;
 
-const QUERY_PARAM = 'query';
-const LISTS_PARM = 'lists';
-const YEARS_PARM = 'years';
-const FROM_PAGER_PARM = 'fromPager';
-const LISTNAME_PARM = 'listname';
-const PAGE_PARM = 'page';
-const INFINITE_SCROLL_PARM = 'infiniteScroll';
-const DATE_LIMIT_PARM = 'dateLimit';
-const DATE_SORT_PARM = 'dateSort';
-const SHOW_ADVANCED_PARM = 'showAdvanced';
-const REQUIRE_ALL_PARAM = 'requireAll';
+const FIELD_SUBJECT = 'subject';
+const FIELD_BODY = 'body';
+const FIELD_URL = 'url';
+const FIELD_AUTHOR = 'author';
+const FIELD_LISTNAME = 'listname';
+const FIELD_DATETIME = 'datetime';
+const FIELD_YEAR = 'year';
+
+const MS_SORT = 'sort';
+const MS_FILTER = 'filter';
+const MS_FACETS = 'facets';
+const MS_HITS_PER_PAGE = 'hitsPerPage';
+const MS_PAGE = 'page';
+const MS_MATCHING_STRATEGY = 'matchingStrategy';
+
+const PARM_QUERY = 'query';
+const PARM_LISTS = 'lists';
+const PARM_YEARS = 'years';
+const PARM_FROM_PAGER = 'fromPager';
+const PARM_LISTNAME = 'listname';
+const PARM_PAGE = 'page';
+const PARM_INFINITE_SCROLL = 'infiniteScroll';
+const PARM_DATE_LIMIT = 'dateLimit';
+const PARM_DATE_SORT = 'dateSort';
+const PARM_SHOW_ADVANCED = 'showAdvanced';
+const PARM_REQUIRE_ALL = 'requireAll';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
@@ -36,15 +51,15 @@ function renderSearchResult(array $hit): void {
     global $baseurl, $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
-    $post_url = (string)$hit['url'];
-    $author = htmlspecialchars(trim($hit['author']));
-    $postedTo = htmlspecialchars($hit['listname']);
+    $post_url = (string)$hit[FIELD_URL];
+    $author = htmlspecialchars(trim($hit[FIELD_AUTHOR]));
+    $postedTo = htmlspecialchars($hit[FIELD_LISTNAME]);
     $formatted = $hit['_formatted'];
-    $subject = trim($formatted['subject']);
-    $body = trim($formatted['body']);
+    $subject = trim($formatted[FIELD_SUBJECT]);
+    $body = trim($formatted[FIELD_BODY]);
 
     try {
-        $datetime = $dateFormatter->format(new DateTime($hit['datetime']));
+        $datetime = $dateFormatter->format(new DateTime($hit[FIELD_DATETIME]));
     } catch (Exception) {
         $datetime = '';
     }
@@ -70,7 +85,7 @@ function logSearch(string $message = ''): void {
     $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
     $currentDate = date('Y-m-d H:i:s');
     $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-        $message);
+            $message);
     file_put_contents("../querylog.csv", $text, FILE_APPEND);
 }
 
@@ -166,8 +181,21 @@ function getDateFormatter(): IntlDateFormatter {
     $primaryLocale = explode(',', $locale)[0]; // "en-US"
 
     return new IntlDateFormatter(
-        $primaryLocale,
-        IntlDateFormatter::SHORT, // date style
-        IntlDateFormatter::NONE   // time style
+            $primaryLocale,
+            IntlDateFormatter::SHORT, // date style
+            IntlDateFormatter::NONE   // time style
     );
+}
+
+function getCommonSearchParms(): array {
+    return [
+            'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
+            'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
+            'attributesToCrop' => [FIELD_BODY],
+            'cropLength' => 30,
+            'cropMarker' => '&hellip;',
+            'highlightPreTag' => '<mark>',
+            'highlightPostTag' => '</mark>',
+            'showPerformanceDetails' => false,
+    ];
 }
