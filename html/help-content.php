@@ -5,7 +5,7 @@ if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
     exit(0);
 }
 
-$advancedClass = $_SERVER['SCRIPT_NAME'] === '/search-help.php' ? 'visually-hidden' : '';
+$advancedClass = in_array($_SERVER['SCRIPT_NAME'], ['/search-help.php', '/supersearch.php']) ? 'visually-hidden' : '';
 ?>
 <ul class="text-start">
     <li>To search for a phrase, surround in double quotes. Example: <code>"rpg procedure"</code>.</li>

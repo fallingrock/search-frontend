@@ -71,12 +71,7 @@ $dateFormatter = getDateFormatter();
     <?php include_once 'global-headers.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
 
-    <!--suppress CssUnusedSymbol -->
     <style>
-        .disabled:hover {
-            cursor: not-allowed;
-        }
-
         #scrollup {
             width: 50px;
             height: 50px;
@@ -261,9 +256,7 @@ $dateFormatter = getDateFormatter();
     if ($totalPages == 0) {
         ?>
         <strong>No results found</strong>
-        <?php
-    } else {
-    ?>
+    <?php } else { ?>
     <script>
         if ($('#useInfiniteScroll').is(':checked')) {
             $(document).ready(() => {

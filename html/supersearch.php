@@ -95,12 +95,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 
     <?php include_once 'global-headers.php'; ?>
 
-    <!--suppress CssUnusedSymbol -->
     <style>
-        .disabled:hover {
-            cursor: not-allowed;
-        }
-
         #facet-sidebar {
             max-height: calc(100vh - 1rem);
             overflow-y: auto;
@@ -148,10 +143,30 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                     <input id="search-input" class="form-control" type="search" name="query"
                            value="<?= htmlspecialchars($query) ?>"
                            placeholder="Search all lists&hellip;" autocomplete="off" required>
-                    <button class="btn btn-primary" type="submit">
-                        <i class="bi bi-search"></i> Search
+                    <button class="btn btn-primary btn-block" type="submit">
+                        <i class="bi bi-search"></i>&nbsp;<span
+                                class="d-none d-lg-inline">&nbsp;Search</span>
                     </button>
+                    &nbsp;
+                    <i id="help-button" class="align-middle bi bi-question-circle" data-bs-toggle="modal"
+                       data-bs-target="#helpButtonModal" title="Search Help"></i>
                 </div>
+                <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
+                     aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h1 class="modal-title fs-5" id="helpButtonModalLabel">Search Help</h1>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <?php include_once 'help-content.php' ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
 
