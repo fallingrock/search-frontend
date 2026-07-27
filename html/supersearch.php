@@ -5,6 +5,7 @@ require_once 'utility.php';
 const HITS_PER_PAGE = 20;
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
+$const = 'constant';
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $selectedLists = filter_input(INPUT_GET, PARM_LISTS, FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
@@ -53,13 +54,13 @@ $dateFormatter = getDateFormatter();
 $index = $msClient->index('lists');
 
 $filterParts = array_filter([
-        $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => FIELD_LISTNAME . " = $list", $selectedLists)) . ')' : null,
-        $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => FIELD_YEAR . " = $year", $selectedYears)) . ')' : null,
+        $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "{$const('FIELD_LISTNAME')} = $list", $selectedLists)) . ')' : null,
+        $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => "{$const('FIELD_YEAR')} = $year", $selectedYears)) . ')' : null,
 ]);
 
 $searchParams = getCommonSearchParms();
 $searchParams[MS_PAGE] = $page;
-$searchParams[MS_SORT] = [FIELD_DATETIME . ':' . SORTED_DESC];
+$searchParams[MS_SORT] = ["{$const('FIELD_DATETIME')}:{$const('SORTED_DESC')}"];
 $searchParams[MS_FILTER] = implode(' AND ', $filterParts);
 $searchParams[MS_FACETS] = [FIELD_LISTNAME, FIELD_YEAR];
 $searchParams[MS_HITS_PER_PAGE] = HITS_PER_PAGE;
@@ -78,7 +79,7 @@ $urlParms = [
         PARM_YEARS => $selectedYears,
         PARM_FROM_PAGER => true,
 ];
-$urlPattern = "$scriptName?" . PARM_PAGE . "={page}&" . http_build_query($urlParms);
+$urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
 
 // size the facet boxes to fit the single longest label across both lists and years, so both boxes share one width
 $listLabels = array_map(fn($list) => $list . ' (' . ($listCounts[$list] ?? 0) . ')', $allLists);

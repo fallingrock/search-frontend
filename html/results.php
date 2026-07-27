@@ -7,6 +7,7 @@ if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
 }
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
+$const = 'constant';
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $listname = (string)filter_input(INPUT_GET, PARM_LISTNAME, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -245,7 +246,7 @@ $dateFormatter = getDateFormatter();
     $queryParms[MS_MATCHING_STRATEGY] = $requireAll ? 'all' : 'last';
     $queryParms[MS_HITS_PER_PAGE] = $hitsPerPage;
     $queryParms[MS_PAGE] = $page;
-    $queryParms[MS_SORT] = [FIELD_DATETIME . ':' . $dateSort];
+    $queryParms[MS_SORT] = ["{$const('FIELD_DATETIME')}:$dateSort"];
 
     $search_results = $index->search($query, $queryParms);
 
@@ -290,7 +291,7 @@ $urlParms = [
         PARM_REQUIRE_ALL => $requireAll,
 ];
 
-$urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
+$urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
 ?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
