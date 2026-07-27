@@ -12,6 +12,7 @@ const FIELD_AUTHOR = 'author';
 const FIELD_LISTNAME = 'listname';
 const FIELD_DATETIME = 'datetime';
 const FIELD_YEAR = 'year';
+const FIELD_FORMATTED = '_formatted';
 
 const MS_SORT = 'sort';
 const MS_FILTER = 'filter';
@@ -47,6 +48,20 @@ function loadEnvironment(): void {
     }
 }
 
+/**
+ * Renders a search result item as an HTML list element.
+ *
+ * @param array $hit An associative array representing a single search result.
+ *                   The array is expected to contain the following keys:
+ *                   - FIELD_URL: The URL of the post (string).
+ *                   - FIELD_AUTHOR: The author of the post (string).
+ *                   - FIELD_LISTNAME: The name of the list or category the post belongs to (string).
+ *                   - FIELD_SUBJECT: The subject or title of the post (string).
+ *                   - FIELD_BODY: The body or content of the post (string).
+ *                   - FIELD_DATETIME: The datetime of when the post was made (string).
+ *
+ * @return void This method does not return a value, as it outputs directly to the browser.
+ */
 function renderSearchResult(array $hit): void {
     global $baseurl, $dateFormatter;
 
@@ -54,7 +69,7 @@ function renderSearchResult(array $hit): void {
     $post_url = (string)$hit[FIELD_URL];
     $author = htmlspecialchars(trim($hit[FIELD_AUTHOR]));
     $postedTo = htmlspecialchars($hit[FIELD_LISTNAME]);
-    $formatted = $hit['_formatted'];
+    $formatted = $hit[FIELD_FORMATTED];
     $subject = trim($formatted[FIELD_SUBJECT]);
     $body = trim($formatted[FIELD_BODY]);
 
@@ -73,6 +88,12 @@ function renderSearchResult(array $hit): void {
     <?php
 }
 
+/**
+ * Logs the search query details to a CSV file if certain conditions are met.
+ *
+ * @param string $message An optional message to include in the log entry.
+ * @return void This method does not return a value.
+ */
 function logSearch(string $message = ''): void {
     global $listname, $page, $fromPager, $query;
 

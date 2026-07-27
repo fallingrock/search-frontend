@@ -4,14 +4,13 @@ require_once 'utility.php';
 
 const HITS_PER_PAGE = 20;
 
-
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $selectedLists = filter_input(INPUT_GET, PARM_LISTS, FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
 $selectedYears = filter_input(INPUT_GET, PARM_YEARS, FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY) ?: [];
 $selectedYears = array_values(array_filter($selectedYears, fn($year) => is_int($year)));
-$page = (int)max(filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT), 1);
+$page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
 $fromPager = (bool)filter_input(INPUT_GET, PARM_FROM_PAGER, FILTER_VALIDATE_BOOLEAN);
 
 require_once 'vendor/autoload.php';
@@ -54,8 +53,8 @@ $dateFormatter = getDateFormatter();
 $index = $msClient->index('lists');
 
 $filterParts = array_filter([
-        $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "listname = $list", $selectedLists)) . ')' : null,
-        $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => "year = $year", $selectedYears)) . ')' : null,
+        $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => FIELD_LISTNAME . " = $list", $selectedLists)) . ')' : null,
+        $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => FIELD_YEAR . " = $year", $selectedYears)) . ')' : null,
 ]);
 
 $searchParams = getCommonSearchParms();
@@ -79,7 +78,7 @@ $urlParms = [
         PARM_YEARS => $selectedYears,
         PARM_FROM_PAGER => true,
 ];
-$urlPattern = "$scriptName?page={page}&" . http_build_query($urlParms);
+$urlPattern = "$scriptName?" . PARM_PAGE . "={page}&" . http_build_query($urlParms);
 
 // size the facet boxes to fit the single longest label across both lists and years, so both boxes share one width
 $listLabels = array_map(fn($list) => $list . ' (' . ($listCounts[$list] ?? 0) . ')', $allLists);
