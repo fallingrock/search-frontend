@@ -102,11 +102,13 @@ function logSearch(string $message = ''): void {
     }
 
     // first page, log query
+    $location = $_SERVER['HTTP_CF_IPCOUNTRY'] ?? '';
+    $language = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '';
     $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
     $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
     $currentDate = date('Y-m-d H:i:s');
-    $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-            $message);
+    $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s,%s,%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
+            $message, $location, $language);
     file_put_contents("../querylog.csv", $text, FILE_APPEND);
 }
 
