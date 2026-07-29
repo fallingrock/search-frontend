@@ -308,7 +308,7 @@ $urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($ur
 <?php
 }
 
-$returnUrl = $baseurl . !$allLists ? "/$listname" : '';
+$returnUrl = $baseurl . (!$allLists ? "/$listname" : '');
 ?>
 <footer class="container <?= $infiniteScroll ? "d-none" : '' ?>">
     <div class="container text-center hidden-print">
