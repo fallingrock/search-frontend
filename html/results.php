@@ -25,13 +25,7 @@ $hitsPerPage = $infiniteScroll ? 40 : 20;
 
 require_once 'vendor/autoload.php';
 
-use Meilisearch\Client;
-use PH7\JustHttp\StatusCode;
-
 loadEnvironment();
-
-$meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
-$meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
 
 // make sure the listname is valid
 $validLists = explode(",", (string)$_ENV['VALID_LISTS']);
@@ -46,19 +40,7 @@ $allLists = ($listname == "all");
 
 $listTitle = (!$allLists ? strtoupper($listname) : '') . " ";
 
-$msClient = new Client($meilisearch_url, $meilisearch_key);
-
-if (!$msClient->isHealthy()) {
-    logSearch("Meilisearch at $meilisearch_url not healthy");
-    http_response_code(StatusCode::SERVICE_UNAVAILABLE);
-    ?>
-    <h1><?= StatusCode::SERVICE_UNAVAILABLE ?> Service Unavalable</h1>
-    <p>The search engine is temporarily unavailable, please try again later.</p>
-    <p>If this continues, please contact david (at) midrange.com.</p>
-    <?php
-
-    exit;
-}
+$msClient = getMsClient();
 
 logSearch();
 
@@ -275,7 +257,7 @@ $dateFormatter = getDateFormatter();
     <ul class="container" id="post-list">
         <?php
         foreach ($search_results->getHits() as $hit) {
-            renderSearchResult($hit);
+            renderSearchResult($hit, $search_results->getRaw()['metadata']);
         }
         ?>
     </ul>

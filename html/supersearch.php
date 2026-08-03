@@ -16,13 +16,8 @@ $fromPager = (bool)filter_input(INPUT_GET, PARM_FROM_PAGER, FILTER_VALIDATE_BOOL
 
 require_once 'vendor/autoload.php';
 
-use Meilisearch\Client;
-use PH7\JustHttp\StatusCode;
-
 loadEnvironment();
 
-$meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
-$meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
 $baseurl = (string)$_ENV['BASE_URL'];
 
 // facet options come from the configured list of valid lists (minus the "all" pseudo-list) and a fixed year range
@@ -34,17 +29,7 @@ $allYears = range((int)idate('Y'), LAST_YEAR);
 $selectedLists = array_values(array_intersect($selectedLists, $allLists));
 $selectedYears = array_values(array_intersect($selectedYears, $allYears));
 
-$msClient = new Client($meilisearch_url, $meilisearch_key);
-
-if (!$msClient->isHealthy()) {
-    http_response_code(StatusCode::SERVICE_UNAVAILABLE);
-    ?>
-    <h1><?= StatusCode::SERVICE_UNAVAILABLE ?> Service Unavailable</h1>
-    <p>The search engine is temporarily unavailable, please try again later.</p>
-    <p>If this continues, please contact david (at) midrange.com.</p>
-    <?php
-    exit;
-}
+$msClient = getMsClient();
 
 $listname = 'supersearch';
 logSearch();

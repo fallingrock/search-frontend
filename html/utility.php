@@ -32,11 +32,45 @@ const PARM_DATE_LIMIT = 'dateLimit';
 const PARM_DATE_SORT = 'dateSort';
 const PARM_SHOW_ADVANCED = 'showAdvanced';
 const PARM_REQUIRE_ALL = 'requireAll';
+const PARM_DEST = 'dest';
+const PARM_METADATA = 'metadata';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
 const SORTED_ASC = 'asc';
 const SORTED_DESC = 'desc';
+
+$const = 'constant';
+
+function getMsClient() {
+
+    loadEnvironment();
+
+    $meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
+    $meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
+
+    $guzzleClient = new GuzzleHttp\Client([
+            'headers' => [
+                    'Meili-Include-Metadata' => 'true',
+            ]
+    ]);
+
+    $msClient = new Meilisearch\Client($meilisearch_url, $meilisearch_key, $guzzleClient);
+
+    if (!$msClient->isHealthy()) {
+        logSearch("Meilisearch at $meilisearch_url not healthy");
+        http_response_code(StatusCode::SERVICE_UNAVAILABLE);
+        ?>
+        <h1><?= StatusCode::SERVICE_UNAVAILABLE ?> Service Unavalable</h1>
+        <p>The search engine is temporarily unavailable, please try again later.</p>
+        <p>If this continues, please contact david (at) midrange.com.</p>
+        <?php
+
+        exit;
+    }
+
+    return $msClient;
+}
 
 function loadEnvironment(): void {
     $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
@@ -62,7 +96,7 @@ function loadEnvironment(): void {
  *
  * @return void This method does not return a value, as it outputs directly to the browser.
  */
-function renderSearchResult(array $hit): void {
+function renderSearchResult(array $hit, $metadata = null): void {
     global $baseurl, $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
@@ -78,9 +112,15 @@ function renderSearchResult(array $hit): void {
     } catch (Exception) {
         $datetime = '';
     }
+
+    $urlParms = http_build_query([
+            PARM_DEST => $post_url,
+            PARM_METADATA => encodeMetadata($metadata),
+    ]);
+
     ?>
     <li class="post">
-        <a href="<?= $baseurl ?>/<?= $post_url; ?>"><?= $subject ?></a>
+        <a href="redirect.php?<?= $urlParms ?>"><?= $subject ?></a>
         &mdash; <?= $author ?> (<?= $postedTo ?>) <i><?= $datetime ?></i>
         <br>
         <?= $body ?>
@@ -221,4 +261,15 @@ function getCommonSearchParms(): array {
             'highlightPostTag' => '</mark>',
             'showPerformanceDetails' => false,
     ];
+}
+
+function encodeMetadata(array $metadata): string {
+    $json = urlencode(json_encode($metadata, JSON_FORCE_OBJECT));
+    return base64_encode($json);
+}
+
+function decodeMetadata(string $encoded) {
+    $json = base64_decode($encoded);
+
+    return json_decode(urldecode($json));
 }
