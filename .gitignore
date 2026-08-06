@@ -1,3 +1,4 @@
 /html/vendor/
 /.env
 /querylog.csv
+/search-term-count.json

@@ -264,6 +264,10 @@ function getCommonSearchParms(): array {
 }
 
 function encodeMetadata(array $metadata): string {
+    if ($metadata == null) {
+        return '';
+    }
+
     $json = urlencode(json_encode($metadata, JSON_FORCE_OBJECT));
     return base64_encode($json);
 }
