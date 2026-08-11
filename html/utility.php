@@ -96,7 +96,7 @@ function loadEnvironment(): void {
  *
  * @return void This method does not return a value, as it outputs directly to the browser.
  */
-function renderSearchResult(array $hit, $metadata = null): void {
+function renderSearchResult(array $hit, array $metadata = []): void {
     global $baseurl, $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
@@ -264,16 +264,16 @@ function getCommonSearchParms(): array {
 }
 
 function encodeMetadata(array $metadata): string {
-    if ($metadata == null) {
+    if (empty($metadata)) {
         return '';
     }
 
-    $json = urlencode(json_encode($metadata, JSON_FORCE_OBJECT));
+    $json = json_encode($metadata, JSON_FORCE_OBJECT);
     return base64_encode($json);
 }
 
 function decodeMetadata(string $encoded) {
     $json = base64_decode($encoded);
 
-    return json_decode(urldecode($json));
+    return json_decode($json);
 }
