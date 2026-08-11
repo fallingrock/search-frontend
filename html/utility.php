@@ -2,7 +2,6 @@
 
 require_once 'vendor/autoload.php';
 
-use Dotenv\Dotenv;
 use PH7\JustHttp\StatusCode;
 
 const FIELD_SUBJECT = 'subject';
@@ -49,10 +48,10 @@ function getMsClient() {
     $meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
     $meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
 
+    $httpHeaders = ['Meili-Include-Metadata' => 'true'];
+
     $guzzleClient = new GuzzleHttp\Client([
-            'headers' => [
-                    'Meili-Include-Metadata' => 'true',
-            ]
+            'headers' => $httpHeaders
     ]);
 
     $msClient = new Meilisearch\Client($meilisearch_url, $meilisearch_key, $guzzleClient);
@@ -73,7 +72,7 @@ function getMsClient() {
 }
 
 function loadEnvironment(): void {
-    $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
+    $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
     try {
         $dotenv->load();
         $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
@@ -97,7 +96,7 @@ function loadEnvironment(): void {
  * @return void This method does not return a value, as it outputs directly to the browser.
  */
 function renderSearchResult(array $hit, array $metadata = []): void {
-    global $baseurl, $dateFormatter;
+    global $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
     $post_url = (string)$hit[FIELD_URL];
