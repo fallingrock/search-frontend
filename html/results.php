@@ -6,6 +6,11 @@ if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
     fatalError("Invalid parameters");
 }
 
+$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+if (str_contains($userAgent, "curl")) {
+    fatalError("User agent $userAgent not allowd");
+}
+
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 $const = 'constant';
 
