@@ -28,7 +28,7 @@ exit;
 
 function updateCount(string $jsonFile, string $term): void {
     $term = mb_strtolower(trim($term));
-    if ($term === '') {
+    if (strlen($term) === 0) {
         return;
     }
 
@@ -43,8 +43,8 @@ function updateCount(string $jsonFile, string $term): void {
         }
 
         $size = filesize($jsonFile);
-        $raw = $size > 0 ? fread($fp, $size) : '';
-        $terms = $raw !== '' ? json_decode($raw, true) : [];
+        $raw = $size > 0 ? fread($fp, $size) : EMPTY_STRING;
+        $terms = strlen($raw) > 0 ? json_decode($raw, true) : [];
 
         if (!is_array($terms)) {
             $terms = [];

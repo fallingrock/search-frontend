@@ -43,7 +43,7 @@ $baseurl = (string)$_ENV['BASE_URL'];
 
 $allLists = ($listname == "all");
 
-$listTitle = (!$allLists ? strtoupper($listname) : '') . " ";
+$listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
 $msClient = getMsClient();
 
@@ -115,7 +115,7 @@ $dateFormatter = getDateFormatter();
                         </div>
                         <div class="form-check form-switch col-auto">
                             <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
-                                   id="useInfiniteScroll" <?= $infiniteScroll ? 'checked' : '' ?>>
+                                   id="useInfiniteScroll" <?= condKeyword($infiniteScroll, 'checked') ?>>
                             <label class="form-check-label" for="useInfiniteScroll">Inf<span
                                         class="d-none d-lg-inline">inite</span> Scroll</label>
                         </div>
@@ -123,12 +123,12 @@ $dateFormatter = getDateFormatter();
                             <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
                                    autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
                                    aria-expanded="false"
-                                   aria-controls="advancedOptions" <?= $showAdvanced ? 'checked' : '' ?>>
+                                   aria-controls="advancedOptions" <?= condKeyword($showAdvanced, 'checked') ?>>
                             <label class="btn" for="btn-check"><i title="Advanced Options"
                                                                   class="bi bi-gear"></i></label>
                         </div>
                     </div>
-                    <div class="collapse <?= $showAdvanced ? 'show' : '' ?>"
+                    <div class="collapse <?= condKeyword($showAdvanced, 'show') ?>"
                          id="advancedOptions">
                         <div class="card card-body">
                             <div class="row align-items-center ">
@@ -138,13 +138,13 @@ $dateFormatter = getDateFormatter();
                                 </div>
                                 <div class="col-auto">
                                     <select class="form-control" name="dateLimit" id="date-limit">
-                                        <option value="<?= LAST_YEAR ?>" <?= $dateLimit == LAST_YEAR ? 'selected' : '' ?>>
+                                        <option value="<?= LAST_YEAR ?>" <?= condKeyword($dateLimit == LAST_YEAR, 'selected') ?>>
                                             All
                                         </option>
                                         <?php
                                         for ($year = idate('Y'); $year >= LAST_YEAR; $year--) {
                                             ?>
-                                            <option value="<?= $year ?>" <?= $dateLimit == $year && $year !== LAST_YEAR ? 'selected' : '' ?>><?= $year ?></option>
+                                            <option value="<?= $year ?>" <?= condKeyword($dateLimit == $year && $year !== LAST_YEAR, 'selected') ?>><?= $year ?></option>
                                             <?php
                                         }
                                         ?>
@@ -155,13 +155,13 @@ $dateFormatter = getDateFormatter();
                                     <div class="btn-group" role="group" aria-label="Date sort">
                                         <input type="radio" class="btn-check" name="dateSort"
                                                value="<?= SORTED_ASC ?>" id="sortAsc"
-                                               autocomplete="off" <?= $dateSort === SORTED_ASC ? 'checked' : '' ?>>
+                                               autocomplete="off" <?= condKeyword($dateSort === SORTED_ASC, 'checked') ?>>
                                         <label class="btn btn-outline-primary btn-sm"
                                                for="sortAsc">Asc<span
                                                     class="d-none d-lg-inline">ending</span></label>
                                         <input type="radio" class="btn-check" name="dateSort"
                                                value="<?= SORTED_DESC ?>" id="sortDesc"
-                                               autocomplete="off" <?= $dateSort === SORTED_DESC ? 'checked' : '' ?>>
+                                               autocomplete="off" <?= condKeyword($dateSort === SORTED_DESC, 'checked') ?>>
                                         <label class="btn btn-outline-primary btn-sm"
                                                for="sortDesc">Desc<span
                                                     class="d-none d-lg-inline">ending</span></label>
@@ -172,7 +172,7 @@ $dateFormatter = getDateFormatter();
                                         <input type="hidden" name="requireAll" value="false">
                                         <input class="form-check-input" type="checkbox" value="true"
                                                name="requireAll"
-                                               id="requireAll" <?= $requireAll ? 'checked' : '' ?>>
+                                               id="requireAll" <?= condKeyword($requireAll, 'checked') ?>>
                                         <label class="form-check-label" for="requireAll">
                                             Require All<span
                                                     class="d-none d-lg-inline"> Terms</span>
@@ -224,8 +224,8 @@ $dateFormatter = getDateFormatter();
     $index = $msClient->index('lists');
 
     $filter = implode(' AND ', array_filter([
-            $allLists ? null : "listname = $listname",
-            "year >= $dateLimit"
+        $allLists ? null : "listname = $listname",
+        "year >= $dateLimit"
     ]));
 
     $queryParms = getCommonSearchParms();
@@ -269,13 +269,13 @@ $dateFormatter = getDateFormatter();
 </div>
 <?php
 $urlParms = [
-        PARM_QUERY => $query, //encodedQuery,
-        PARM_LISTNAME => $listname,
-        PARM_FROM_PAGER => true,
-        PARM_SHOW_ADVANCED => $showAdvanced,
-        PARM_DATE_LIMIT => $dateLimit,
-        PARM_DATE_SORT => $dateSort,
-        PARM_REQUIRE_ALL => $requireAll,
+    PARM_QUERY => $query, //encodedQuery,
+    PARM_LISTNAME => $listname,
+    PARM_FROM_PAGER => true,
+    PARM_SHOW_ADVANCED => $showAdvanced,
+    PARM_DATE_LIMIT => $dateLimit,
+    PARM_DATE_SORT => $dateSort,
+    PARM_REQUIRE_ALL => $requireAll,
 ];
 
 $urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
@@ -295,9 +295,9 @@ $urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($ur
 <?php
 }
 
-$returnUrl = $baseurl . (!$allLists ? "/$listname" : '');
+$returnUrl = $baseurl . condKeyword(!$allLists, "/$listname");
 ?>
-<footer class="container <?= $infiniteScroll ? "d-none" : '' ?>">
+<footer class="container <?= condKeyword($infiniteScroll, "d-none") ?>">
     <div class="container text-center hidden-print">
         <a href="<?= $returnUrl ?>">Return to <?= $allLists ? "archive" : $listTitle ?></a>
     </div>

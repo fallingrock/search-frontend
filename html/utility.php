@@ -39,7 +39,13 @@ const LAST_YEAR = 1997;
 const SORTED_ASC = 'asc';
 const SORTED_DESC = 'desc';
 
+const EMPTY_STRING = '';
+
 $const = 'constant';
+
+function condKeyword(bool $condition, string $keyword): string {
+    return $condition ? $keyword : EMPTY_STRING;
+}
 
 function getMsClient() {
 
@@ -51,7 +57,7 @@ function getMsClient() {
     $httpHeaders = ['Meili-Include-Metadata' => 'true'];
 
     $guzzleClient = new GuzzleHttp\Client([
-            'headers' => $httpHeaders
+        'headers' => $httpHeaders
     ]);
 
     $msClient = new Meilisearch\Client($meilisearch_url, $meilisearch_key, $guzzleClient);
@@ -113,8 +119,8 @@ function renderSearchResult(array $hit, array $metadata = []): void {
     }
 
     $urlParms = http_build_query([
-            PARM_DEST => $post_url,
-            PARM_METADATA => encodeMetadata($metadata),
+        PARM_DEST => $post_url,
+        PARM_METADATA => encodeMetadata($metadata),
     ]);
 
     ?>
@@ -147,7 +153,7 @@ function logSearch(string $message = ''): void {
     $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
     $currentDate = date('Y-m-d H:i:s');
     $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s,%s,%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-            $message, $location, $language);
+        $message, $location, $language);
     file_put_contents("../querylog.csv", $text, FILE_APPEND);
 }
 
@@ -243,22 +249,22 @@ function getDateFormatter(): IntlDateFormatter {
     $primaryLocale = explode(',', $locale)[0]; // "en-US"
 
     return new IntlDateFormatter(
-            $primaryLocale,
-            IntlDateFormatter::SHORT, // date style
-            IntlDateFormatter::NONE   // time style
+        $primaryLocale,
+        IntlDateFormatter::SHORT, // date style
+        IntlDateFormatter::NONE   // time style
     );
 }
 
 function getCommonSearchParms(): array {
     return [
-            'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
-            'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
-            'attributesToCrop' => [FIELD_BODY],
-            'cropLength' => 30,
-            'cropMarker' => '&hellip;',
-            'highlightPreTag' => '<mark>',
-            'highlightPostTag' => '</mark>',
-            'showPerformanceDetails' => false,
+        'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
+        'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
+        'attributesToCrop' => [FIELD_BODY],
+        'cropLength' => 30,
+        'cropMarker' => '&hellip;',
+        'highlightPreTag' => '<mark>',
+        'highlightPostTag' => '</mark>',
+        'showPerformanceDetails' => false,
     ];
 }
 
