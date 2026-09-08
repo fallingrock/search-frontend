@@ -23,7 +23,7 @@ $dateLimit = (int)filter_input(INPUT_GET, PARM_DATE_LIMIT, FILTER_VALIDATE_INT) 
 $dateSort = filter_input(INPUT_GET, PARM_DATE_SORT, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
 $showAdvanced = (bool)filter_input(INPUT_GET, PARM_SHOW_ADVANCED, FILTER_VALIDATE_BOOLEAN);
-$requireAll = filter_input(INPUT_GET, PARM_REQUIRE_ALL, FILTER_VALIDATE_BOOLEAN);
+$requireAll = (bool)filter_input(INPUT_GET, PARM_REQUIRE_ALL, FILTER_VALIDATE_BOOLEAN);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
