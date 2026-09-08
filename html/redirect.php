@@ -52,6 +52,8 @@ function updateCount(string $jsonFile, string $term): void {
 
         $terms[$term] = ($terms[$term] ?? 0) + 1;
 
+        ksort($terms);
+
         $encoded = json_encode($terms, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
         ftruncate($fp, 0);
