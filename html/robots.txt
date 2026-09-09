@@ -1,2 +1,6 @@
+User-agent: Mediapartners-Google
+Allow: /
+Disallow:
+
 User-Agent: *
 Disallow: /
