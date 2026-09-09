@@ -41,6 +41,11 @@ const SORTED_DESC = 'desc';
 
 const EMPTY_STRING = '';
 
+const SEARCH_TERM_COUNT = '../search-term-count.json';
+const LINK_COUNT = '../link-count.json';
+
+const MAX_CLOUD_SEARCH_TERMS = 100;
+
 $const = 'constant';
 
 function condKeyword(bool $condition, string $keyword): string {

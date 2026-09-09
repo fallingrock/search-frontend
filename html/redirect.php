@@ -1,9 +1,6 @@
 <?php
 require_once 'utility.php';
 
-const SEARCH_TERM_COUNT = '../search-term-count.json';
-const LINK_COUNT = '../link-count.json';
-
 if (!isset($_GET[PARM_DEST])) {
     fatalError("Invalid parameters");
 }
