@@ -88,6 +88,12 @@ const TITLE = "midrange.com Search Term's";
             overflow-wrap: anywhere;
             max-width: 100%;
             line-height: 1.2;
+            text-decoration: none;
+        }
+
+        .term-cloud-word:hover,
+        .term-cloud-word:focus {
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -108,11 +114,12 @@ const TITLE = "midrange.com Search Term's";
                 $color = scaleColor($count, $minCount, $range);
                 $searchLabel = $count === 1 ? 'search' : 'searches';
                 ?>
-                <span class="term-cloud-word"
-                      style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>; color: <?= $color ?>;"
-                      title="<?= (int)$count ?> <?= $searchLabel ?>">
+                <a class="term-cloud-word"
+                   href="results.php?<?= PARM_LISTNAME ?>=all&amp;<?= PARM_QUERY ?>=<?= urlencode($term) ?>"
+                   style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>; color: <?= $color ?>;"
+                   title="<?= (int)$count ?> <?= $searchLabel ?>">
                 <?= htmlspecialchars($term) ?>
-            </span>
+            </a>
             <?php endforeach; ?>
         </div>
     </div>
