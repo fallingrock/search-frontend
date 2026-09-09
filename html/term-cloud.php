@@ -61,6 +61,16 @@ function scaleFontWeight(int $count, int $minCount, int $range): int {
     return 400 + (int)round($t * 300); // 400 (normal) .. 700 (bold)
 }
 
+/**
+ * Lighter blue for rarely-searched terms, darker navy for popular ones, so
+ * color reinforces size/weight instead of every term looking identical.
+ */
+function scaleColor(int $count, int $minCount, int $range): string {
+    $t = $range > 0 ? ($count - $minCount) / $range : 0.5;
+    $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
+    return "hsl(210, 70%, {$lightness}%)";
+}
+
 const TITLE = "midrange.com Search Term's";
 
 ?>
@@ -71,6 +81,15 @@ const TITLE = "midrange.com Search Term's";
     <?php include_once 'global-headers.php'; ?>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0370687112488491"
             crossorigin="anonymous"></script>
+
+    <style>
+        .term-cloud-word {
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            max-width: 100%;
+            line-height: 1.2;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
@@ -86,11 +105,13 @@ const TITLE = "midrange.com Search Term's";
             <?php foreach ($terms as $term => $count):
                 $size = scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx);
                 $weight = scaleFontWeight($count, $minCount, $range);
+                $color = scaleColor($count, $minCount, $range);
+                $searchLabel = $count === 1 ? 'search' : 'searches';
                 ?>
-                <span class="badge rounded-pill text-bg-info"
-                      style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>;">
+                <span class="term-cloud-word"
+                      style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>; color: <?= $color ?>;"
+                      title="<?= (int)$count ?> <?= $searchLabel ?>">
                 <?= htmlspecialchars($term) ?>
-                <span class="badge rounded-pill text-bg-secondary"><?= (int)$count ?></span>
             </span>
             <?php endforeach; ?>
         </div>
