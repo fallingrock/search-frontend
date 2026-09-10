@@ -108,19 +108,24 @@ const TITLE = "midrange.com Search Term's";
     </p>
     <div class="row">
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
-            <?php foreach ($terms as $term => $count):
+            <?php
+            foreach ($terms as $term => $count) {
                 $size = scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx);
                 $weight = scaleFontWeight($count, $minCount, $range);
                 $color = scaleColor($count, $minCount, $range);
-                $searchLabel = $count === 1 ? 'search' : 'searches';
+                $searchLabel = ngettext('search', 'searches', $count);
+                $urlParms = http_build_query([
+                    PARM_LISTNAME => 'all',
+                    PARM_QUERY => $term,
+                ]);
                 ?>
                 <a class="term-cloud-word"
-                   href="results.php?<?= PARM_LISTNAME ?>=all&amp;<?= PARM_QUERY ?>=<?= urlencode($term) ?>"
+                   href="results.php?<?= $urlParms ?>"
                    style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>; color: <?= $color ?>;"
-                   title="<?= (int)$count ?> <?= $searchLabel ?>">
-                <?= htmlspecialchars($term) ?>
-            </a>
-            <?php endforeach; ?>
+                   title="<?= (int)$count ?> <?= $searchLabel ?>"><?= htmlspecialchars($term) ?></a>
+                <?php
+            }
+            ?>
         </div>
     </div>
 </div>
