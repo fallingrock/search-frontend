@@ -46,6 +46,8 @@ const LINK_COUNT = '../link-count.json';
 
 const MAX_CLOUD_SEARCH_TERMS = 100;
 
+const LISTNAME_ALL = 'all';
+
 $const = 'constant';
 
 function condKeyword(bool $condition, string $keyword): string {

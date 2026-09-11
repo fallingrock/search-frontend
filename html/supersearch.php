@@ -21,7 +21,7 @@ loadEnvironment();
 $baseurl = (string)$_ENV['BASE_URL'];
 
 // facet options come from the configured list of valid lists (minus the "all" pseudo-list) and a fixed year range
-$allLists = array_values(array_diff(explode(",", (string)$_ENV['VALID_LISTS']), ['all']));
+$allLists = array_values(array_diff(explode(",", (string)$_ENV['VALID_LISTS']), [LISTNAME_ALL]));
 sort($allLists);
 $allYears = range((int)idate('Y'), LAST_YEAR);
 
@@ -39,8 +39,8 @@ $dateFormatter = getDateFormatter();
 $index = $msClient->index('lists');
 
 $filterParts = array_filter([
-        $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "{$const('FIELD_LISTNAME')} = $list", $selectedLists)) . ')' : null,
-        $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => "{$const('FIELD_YEAR')} = $year", $selectedYears)) . ')' : null,
+    $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "{$const('FIELD_LISTNAME')} = $list", $selectedLists)) . ')' : null,
+    $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => "{$const('FIELD_YEAR')} = $year", $selectedYears)) . ')' : null,
 ]);
 
 $searchParams = getCommonSearchParms();
@@ -59,10 +59,10 @@ $listCounts = $facetDistribution[FIELD_LISTNAME] ?? [];
 $yearCounts = $facetDistribution[FIELD_YEAR] ?? [];
 
 $urlParms = [
-        PARM_QUERY => $query,
-        PARM_LISTS => $selectedLists,
-        PARM_YEARS => $selectedYears,
-        PARM_FROM_PAGER => true,
+    PARM_QUERY => $query,
+    PARM_LISTS => $selectedLists,
+    PARM_YEARS => $selectedYears,
+    PARM_FROM_PAGER => true,
 ];
 $urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
 
@@ -174,7 +174,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                            name="lists[]"
                                            value="<?= htmlspecialchars($list) ?>"
                                            id="list-<?= htmlspecialchars($list) ?>"
-                                            <?= in_array($list, $selectedLists, true) ? 'checked' : '' ?>>
+                                        <?= in_array($list, $selectedLists, true) ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="list-<?= htmlspecialchars($list) ?>">
                                         <?= htmlspecialchars($list) ?>
                                         <span class="facet-count">(<?= (int)($listCounts[$list] ?? 0) ?>)</span>
@@ -200,7 +200,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                     <input class="form-check-input facet-checkbox" type="checkbox"
                                            name="years[]"
                                            value="<?= $year ?>" id="year-<?= $year ?>"
-                                            <?= in_array($year, $selectedYears, true) ? 'checked' : '' ?>>
+                                        <?= in_array($year, $selectedYears, true) ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="year-<?= $year ?>">
                                         <?= $year ?>
                                         <span class="facet-count">(<?= (int)($yearCounts[(string)$year] ?? 0) ?>)</span>

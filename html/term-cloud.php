@@ -10,18 +10,39 @@ const MAX_FONT_PX = 56;
 /**
  * Data transfer object representing a rendered term in the cloud.
  */
-class TermCloudItem {
+readonly class TermCloudItem {
+    public string $term;
+    public int $count;
+    public float $fontSize;
+    public int $fontWeight;
+    public string $color;
+
     public function __construct(
-        public string $term,
-        public int    $count,
-        public float  $fontSize,
-        public int    $fontWeight,
-        public string $color,
-        public string $url,
-        public string $tooltip
+        string $term,
+        int    $count,
+        float  $fontSize,
+        int    $fontWeight,
+        string $color
     ) {
+        $this->term = $term;
+        $this->count = $count;
+        $this->fontSize = $fontSize;
+        $this->fontWeight = $fontWeight;
+        $this->color = $color;
+    }
+
+    public function url(): string {
+        return 'results.php?' . http_build_query([
+                PARM_LISTNAME => LISTNAME_ALL,
+                PARM_QUERY => $this->term,
+            ]);
+    }
+
+    public function tooltip(): string {
+        return sprintf('%d %s', $this->count, ngettext('search', 'searches', $this->count));
     }
 }
+
 
 /**
  * Service responsible for loading, ranking, and styling search terms.
@@ -66,12 +87,7 @@ class TermCloudService {
                 count: $count,
                 fontSize: round(self::scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx), 1),
                 fontWeight: self::scaleFontWeight($count, $minCount, $range),
-                color: self::scaleColor($count, $minCount, $range),
-                url: 'results.php?' . http_build_query([
-                    PARM_LISTNAME => 'all',
-                    PARM_QUERY => $term,
-                ]),
-                tooltip: sprintf('%d %s', $count, ngettext('search', 'searches', $count))
+                color: self::scaleColor($count, $minCount, $range)
             );
         }
 
@@ -80,12 +96,12 @@ class TermCloudService {
 
     private static function readJsonTerms(string $filePath): array {
         if (!is_file($filePath) || !is_readable($filePath)) {
-            fatalError("Couldn't find or read the search term count file: {$filePath}");
+            fatalError("Couldn't find or read the search term count file: $filePath");
         }
 
         $raw = file_get_contents($filePath);
         if ($raw === false) {
-            fatalError("Failed to read search term count file: {$filePath}");
+            fatalError("Failed to read search term count file: $filePath");
         }
 
         $terms = json_decode($raw, true);
@@ -121,7 +137,7 @@ class TermCloudService {
     private static function scaleColor(int $count, int $minCount, int $range): string {
         $t = $range > 0 ? ($count - $minCount) / $range : 0.5;
         $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
-        return "hsl(210, 70%, {$lightness}%)";
+        return "hsl(210, 70%, $lightness%)";
     }
 }
 
@@ -164,9 +180,9 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
             <?php foreach ($cloudTerms as $item): ?>
                 <a class="term-cloud-word"
-                   href="<?= htmlspecialchars($item->url) ?>"
+                   href="<?= htmlspecialchars($item->url()) ?>"
                    style="font-size: <?= $item->fontSize ?>px; font-weight: <?= $item->fontWeight ?>; color: <?= $item->color ?>;"
-                   title="<?= htmlspecialchars($item->tooltip) ?>">
+                   title="<?= htmlspecialchars($item->tooltip()) ?>">
                     <?= htmlspecialchars($item->term) ?>
                 </a>
             <?php endforeach; ?>

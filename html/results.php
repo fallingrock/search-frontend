@@ -41,7 +41,7 @@ if (!in_array($listname, $validLists)) {
 
 $baseurl = (string)$_ENV['BASE_URL'];
 
-$allLists = ($listname == "all");
+$allLists = ($listname == LISTNAME_ALL);
 
 $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
