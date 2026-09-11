@@ -17,7 +17,7 @@ $const = 'constant';
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $listname = (string)filter_input(INPUT_GET, PARM_LISTNAME, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
-$fromPager = (bool)filter_input(INPUT_GET, PARM_FROM_PAGER, FILTER_VALIDATE_BOOLEAN);
+$source = ClickSource::tryFrom((string)filter_input(INPUT_GET, PARM_SOURCE, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) ?? ClickSource::UNKNOWN;
 $infiniteScroll = (bool)filter_input(INPUT_GET, PARM_INFINITE_SCROLL, FILTER_VALIDATE_BOOLEAN);
 $dateLimit = (int)filter_input(INPUT_GET, PARM_DATE_LIMIT, FILTER_VALIDATE_INT) ?: LAST_YEAR;
 $dateSort = filter_input(INPUT_GET, PARM_DATE_SORT, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -46,6 +46,10 @@ $allLists = ($listname == LISTNAME_ALL);
 $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
 $msClient = getMsClient();
+
+if ($source != ClickSource::PAGER && $page == 1) {
+    updateCount(SEARCH_TERM_COUNT, $query);
+}
 
 logSearch();
 
@@ -233,7 +237,7 @@ $dateFormatter = getDateFormatter();
     $queryParms[MS_MATCHING_STRATEGY] = $requireAll ? 'all' : 'last';
     $queryParms[MS_HITS_PER_PAGE] = $hitsPerPage;
     $queryParms[MS_PAGE] = $page;
-    $queryParms[MS_SORT] = ["{$const('FIELD_DATETIME')}:$dateSort"];
+    $queryParms[MS_SORT] = [FIELD_DATETIME . ':' . $dateSort];
 
     $search_results = $index->search($query, $queryParms);
 
@@ -271,14 +275,14 @@ $dateFormatter = getDateFormatter();
 $urlParms = [
     PARM_QUERY => $query, //encodedQuery,
     PARM_LISTNAME => $listname,
-    PARM_FROM_PAGER => true,
+    PARM_SOURCE => ClickSource::PAGER->value,
     PARM_SHOW_ADVANCED => $showAdvanced,
     PARM_DATE_LIMIT => $dateLimit,
     PARM_DATE_SORT => $dateSort,
     PARM_REQUIRE_ALL => $requireAll,
 ];
 
-$urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
+$urlPattern = $scriptName . '?' . PARM_PAGE . '={page}&' . http_build_query($urlParms);
 ?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">

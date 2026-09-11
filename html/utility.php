@@ -33,6 +33,7 @@ const PARM_SHOW_ADVANCED = 'showAdvanced';
 const PARM_REQUIRE_ALL = 'requireAll';
 const PARM_DEST = 'dest';
 const PARM_METADATA = 'metadata';
+const PARM_SOURCE = 'src';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
@@ -48,7 +49,11 @@ const MAX_CLOUD_SEARCH_TERMS = 100;
 
 const LISTNAME_ALL = 'all';
 
-$const = 'constant';
+enum ClickSource: string {
+    case PAGER = "pager";
+    case CLOUD = "cloud";
+    case UNKNOWN = "unknown";
+}
 
 function condKeyword(bool $condition, string $keyword): string {
     return $condition ? $keyword : EMPTY_STRING;
@@ -288,4 +293,44 @@ function decodeMetadata(string $encoded) {
     $json = base64_decode($encoded);
 
     return json_decode($json);
+}
+
+function updateCount(string $jsonFile, string $term): void {
+    $term = mb_strtolower(trim($term));
+    if (strlen($term) === 0) {
+        return;
+    }
+
+    $fp = fopen($jsonFile, 'c+');
+    if ($fp === false) {
+        throw new RuntimeException("Unable to open $jsonFile");
+    }
+
+    try {
+        if (!flock($fp, LOCK_EX)) {
+            throw new RuntimeException("Unable to lock $jsonFile");
+        }
+
+        $size = filesize($jsonFile);
+        $raw = $size > 0 ? fread($fp, $size) : EMPTY_STRING;
+        $terms = strlen($raw) > 0 ? json_decode($raw, true) : [];
+
+        if (!is_array($terms)) {
+            $terms = [];
+        }
+
+        $terms[$term] = ($terms[$term] ?? 0) + 1;
+
+        ksort($terms);
+
+        $encoded = json_encode($terms, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, $encoded);
+        fflush($fp);
+    } finally {
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
 }

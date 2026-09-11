@@ -27,30 +27,40 @@ class TermCloudItem {
     }
 
     public function getTerm(): string {
-        return $this->term;
+        return htmlspecialchars($this->term);
     }
 
-    public function getFontSize(): float {
+    private function getFontSize(): float {
         return round(self::scaleFontSize($this->count), 1);
     }
 
-    public function getFontWeight(): int {
+    private function getFontWeight(): int {
         return self::scaleFontWeight($this->count);
     }
 
-    public function getColor(): string {
+    private function getColor(): string {
         return self::scaleColor($this->count);
     }
 
-    public function getUrl(): string {
-        return 'results.php?' . http_build_query([
-                PARM_LISTNAME => LISTNAME_ALL,
-                PARM_QUERY => $this->term,
-            ]);
+    public function getStyle(): string {
+        return "font-size:{$this->getFontSize()}px; font-weight:{$this->getFontWeight()}; color: {$this->getColor()};";
+    }
+
+    public function getLink(): string {
+        $query = http_build_query([
+            PARM_LISTNAME => LISTNAME_ALL,
+            PARM_QUERY => $this->term,
+            PARM_SOURCE => ClickSource::CLOUD->value,
+        ]);
+
+        return "results.php?$query";
     }
 
     public function getTooltip(): string {
-        return sprintf('%d %s', $this->count, ngettext('search', 'searches', $this->count));
+        /** @noinspection PhpUnnecessaryLocalVariableInspection */
+        $searchTerm = ngettext('search', 'searches', $this->count);
+
+        return "$this->count $searchTerm";
     }
 
     /**
@@ -164,19 +174,19 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
         <h1><?= TITLE ?></h1>
         <hr/>
     </div>
-    <p class="row text-secondary">
-        Top <?= count($cloudTerms) ?> search terms, sorted alphabetically &middot; size shows how often each was
-        searched
-    </p>
+    <div class="row">
+        <p class="text-secondary">
+            Top <?= count($cloudTerms) ?> search terms, sorted alphabetically &middot; size shows how often each was
+            searched
+        </p>
+    </div>
     <div class="row">
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
             <?php foreach ($cloudTerms as $item): ?>
-                <a class="term-cloud-word"
-                   href="<?= $item->getUrl() ?>"
-                   style="font-size: <?= $item->getFontSize() ?>px; font-weight: <?= $item->getFontWeight() ?>; color: <?= $item->getColor() ?>;"
-                   title="<?= $item->getTooltip() ?>">
-                    <?= htmlspecialchars($item->getTerm()) ?>
-                </a>
+                <a class="term-cloud-word link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
+                   href="<?= $item->getLink() ?>"
+                   style="<?= $item->getStyle() ?>;"
+                   title="<?= $item->getTooltip() ?>"><?= $item->getTerm() ?></a>
             <?php endforeach; ?>
         </div>
     </div>
