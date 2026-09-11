@@ -142,6 +142,9 @@ class TermCloudService {
     }
 }
 
+$lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
+
+
 // Prepare view data
 $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TERMS);
 ?>
@@ -168,7 +171,7 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
     </style>
 </head>
 <body>
-<div class="container">
+<header class="container">
     <div class="row">
         <h1><?= TITLE ?></h1>
         <hr/>
@@ -179,16 +182,19 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
             searched
         </p>
     </div>
-    <div class="row">
-        <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
-            <?php foreach ($cloudTerms as $item): ?>
-                <a class="term-cloud-word link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
-                   href="<?= $item->getLink() ?>"
-                   style="<?= $item->getStyle() ?>;"
-                   title="<?= $item->getTooltip() ?>"><?= $item->getTerm() ?></a>
-            <?php endforeach; ?>
-        </div>
+</header>
+<div class="container">
+    <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
+        <?php foreach ($cloudTerms as $item): ?>
+            <a class="term-cloud-word link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
+               href="<?= $item->getLink() ?>"
+               style="<?= $item->getStyle() ?>;"
+               title="<?= $item->getTooltip() ?>"><?= $item->getTerm() ?></a>
+        <?php endforeach; ?>
     </div>
 </div>
+<footer class="container">
+    <p class="text-secondary">Last updated: <?= $lastUpdated ?></p>
+</footer>
 </body>
 </html>
