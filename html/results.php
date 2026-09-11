@@ -47,7 +47,7 @@ $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
 $msClient = getMsClient();
 
-if ($source != ClickSource::PAGER && $page == 1) {
+if ($source->isLogged() && $page == 1) {
     updateCount(SEARCH_TERM_COUNT, $query);
 }
 
@@ -196,6 +196,7 @@ $dateFormatter = getDateFormatter();
                             url.searchParams.set('infiniteScroll', $('#useInfiniteScroll').is(':checked'));
                             // start back at page 1
                             url.searchParams.set('page', '1');
+                            url.searchParams.set('<?= PARM_SOURCE ?>', '<?= ClickSource::INFSCROLL->value ?>');
                             window.location.href = url.href;
                         });
                     });

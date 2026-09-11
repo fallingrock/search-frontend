@@ -52,7 +52,14 @@ const LISTNAME_ALL = 'all';
 enum ClickSource: string {
     case PAGER = "pager";
     case CLOUD = "cloud";
+    case INFSCROLL = "infscroll";
     case UNKNOWN = "unknown";
+
+    private const array NOT_LOGGED = [self::PAGER, self::INFSCROLL];
+
+    public function isLogged(): bool {
+        return !in_array($this, self::NOT_LOGGED);
+    }
 }
 
 function condKeyword(bool $condition, string $keyword): string {

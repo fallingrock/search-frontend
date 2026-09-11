@@ -13,7 +13,7 @@ const MAX_FONT_PX = 56;
  */
 class TermCloudItem {
     private static int $minCount = PHP_INT_MAX;
-    private static int $maxCount = 0;
+    private static int $maxCount = PHP_INT_MIN;
     private static int $range = 0;
 
     public function __construct(
@@ -57,7 +57,6 @@ class TermCloudItem {
     }
 
     public function getTooltip(): string {
-        /** @noinspection PhpUnnecessaryLocalVariableInspection */
         $searchTerm = ngettext('search', 'searches', $this->count);
 
         return "$this->count $searchTerm";
