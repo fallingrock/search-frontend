@@ -8,47 +8,38 @@ const MIN_FONT_PX = 14;
 const MAX_FONT_PX = 56;
 
 /**
- * Data transfer object representing a rendered term in the cloud.
+ * Data transfer object representing a rendered term in the cloud,
+ * maintaining global term boundaries statically to dynamically scale styles.
  */
-readonly class TermCloudItem {
-    private string $term;
-    private int $count;
-    private float $fontSize;
-    private int $fontWeight;
-    private string $color;
+class TermCloudItem {
+    private static int $minCount = PHP_INT_MAX;
+    private static int $maxCount = 0;
+    private static int $range = 0;
 
     public function __construct(
-        string $term,
-        int    $count,
-        float  $fontSize,
-        int    $fontWeight,
-        string $color
+        private readonly string $term,
+        private readonly int    $count
     ) {
-        $this->term = $term;
-        $this->count = $count;
-        $this->fontSize = $fontSize;
-        $this->fontWeight = $fontWeight;
-        $this->color = $color;
+        self::$minCount = min(self::$minCount, $this->count);
+        self::$maxCount = max(self::$maxCount, $this->count);
+
+        self::$range = self::$maxCount - self::$minCount;
     }
 
     public function getTerm(): string {
         return $this->term;
     }
 
-    public function getCount(): int {
-        return $this->count;
-    }
-
     public function getFontSize(): float {
-        return $this->fontSize;
+        return round(self::scaleFontSize($this->count), 1);
     }
 
     public function getFontWeight(): int {
-        return $this->fontWeight;
+        return self::scaleFontWeight($this->count);
     }
 
     public function getColor(): string {
-        return $this->color;
+        return self::scaleColor($this->count);
     }
 
     public function getUrl(): string {
@@ -61,21 +52,44 @@ readonly class TermCloudItem {
     public function getTooltip(): string {
         return sprintf('%d %s', $this->count, ngettext('search', 'searches', $this->count));
     }
+
+    /**
+     * Square-root scaling so high-frequency terms don't dwarf others.
+     */
+    private static function scaleFontSize(int $count): float {
+        if (self::$range <= 0) {
+            return (MIN_FONT_PX + MAX_FONT_PX) / 2;
+        }
+        $t = sqrt(($count - self::$minCount) / self::$range);
+        return MIN_FONT_PX + $t * (MAX_FONT_PX - MIN_FONT_PX);
+    }
+
+    private static function scaleFontWeight(int $count): int {
+        if (self::$range <= 0) {
+            return 500;
+        }
+        $t = ($count - self::$minCount) / self::$range;
+        return 400 + (int)round($t * 300); // 400 (normal) .. 700 (bold)
+    }
+
+    /**
+     * Lighter blue for low search counts, darker navy for popular terms.
+     */
+    private static function scaleColor(int $count): string {
+        $t = self::$range > 0 ? ($count - self::$minCount) / self::$range : 0.5;
+        $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
+        return "hsl(210, 70%, $lightness%)";
+    }
 }
 
 /**
- * Service responsible for loading, ranking, and styling search terms.
+ * Service responsible for loading, ranking, and organizing search terms.
  */
 class TermCloudService {
     /**
      * @return TermCloudItem[]
      */
-    public static function loadTerms(
-        string $filePath,
-        int    $maxTerms,
-        int    $minFontPx = MIN_FONT_PX,
-        int    $maxFontPx = MAX_FONT_PX
-    ): array {
+    public static function loadTerms(string $filePath, int $maxTerms): array {
         $rawTerms = self::readJsonTerms($filePath);
         if (empty($rawTerms)) {
             return [];
@@ -91,23 +105,10 @@ class TermCloudService {
         $normalize = static fn(string $s): string => ltrim(mb_strtolower($s), "\"'“”‘’ \t");
         uksort($rawTerms, static fn(string $a, string $b): int => strcmp($normalize($a), $normalize($b)));
 
-        // 3. Compute ranges for scaling
-        $counts = array_values($rawTerms);
-        $minCount = min($counts);
-        $maxCount = max($counts);
-        $range = $maxCount - $minCount;
-
-        // 4. Transform into view models
+        // 3. Transform into view models
         $items = [];
         foreach ($rawTerms as $term => $count) {
-            $count = (int)$count;
-            $items[] = new TermCloudItem(
-                term: $term,
-                count: $count,
-                fontSize: round(self::scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx), 1),
-                fontWeight: self::scaleFontWeight($count, $minCount, $range),
-                color: self::scaleColor($count, $minCount, $range)
-            );
+            $items[] = new TermCloudItem($term, (int)$count);
         }
 
         return $items;
@@ -129,34 +130,6 @@ class TermCloudService {
         }
 
         return $terms;
-    }
-
-    /**
-     * Square-root scaling so high-frequency terms don't dwarf others.
-     */
-    private static function scaleFontSize(int $count, int $minCount, int $range, int $minFontPx, int $maxFontPx): float {
-        if ($range <= 0) {
-            return ($minFontPx + $maxFontPx) / 2;
-        }
-        $t = sqrt(($count - $minCount) / $range);
-        return $minFontPx + $t * ($maxFontPx - $minFontPx);
-    }
-
-    private static function scaleFontWeight(int $count, int $minCount, int $range): int {
-        if ($range <= 0) {
-            return 500;
-        }
-        $t = ($count - $minCount) / $range;
-        return 400 + (int)round($t * 300); // 400 (normal) .. 700 (bold)
-    }
-
-    /**
-     * Lighter blue for low search counts, darker navy for popular terms.
-     */
-    private static function scaleColor(int $count, int $minCount, int $range): string {
-        $t = $range > 0 ? ($count - $minCount) / $range : 0.5;
-        $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
-        return "hsl(210, 70%, $lightness%)";
     }
 }
 
