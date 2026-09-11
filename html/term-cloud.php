@@ -11,11 +11,11 @@ const MAX_FONT_PX = 56;
  * Data transfer object representing a rendered term in the cloud.
  */
 readonly class TermCloudItem {
-    public string $term;
-    public int $count;
-    public float $fontSize;
-    public int $fontWeight;
-    public string $color;
+    private string $term;
+    private int $count;
+    private float $fontSize;
+    private int $fontWeight;
+    private string $color;
 
     public function __construct(
         string $term,
@@ -31,18 +31,37 @@ readonly class TermCloudItem {
         $this->color = $color;
     }
 
-    public function url(): string {
+    public function getTerm(): string {
+        return $this->term;
+    }
+
+    public function getCount(): int {
+        return $this->count;
+    }
+
+    public function getFontSize(): float {
+        return $this->fontSize;
+    }
+
+    public function getFontWeight(): int {
+        return $this->fontWeight;
+    }
+
+    public function getColor(): string {
+        return $this->color;
+    }
+
+    public function getUrl(): string {
         return 'results.php?' . http_build_query([
                 PARM_LISTNAME => LISTNAME_ALL,
                 PARM_QUERY => $this->term,
             ]);
     }
 
-    public function tooltip(): string {
+    public function getTooltip(): string {
         return sprintf('%d %s', $this->count, ngettext('search', 'searches', $this->count));
     }
 }
-
 
 /**
  * Service responsible for loading, ranking, and styling search terms.
@@ -180,10 +199,10 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
             <?php foreach ($cloudTerms as $item): ?>
                 <a class="term-cloud-word"
-                   href="<?= htmlspecialchars($item->url()) ?>"
-                   style="font-size: <?= $item->fontSize ?>px; font-weight: <?= $item->fontWeight ?>; color: <?= $item->color ?>;"
-                   title="<?= htmlspecialchars($item->tooltip()) ?>">
-                    <?= htmlspecialchars($item->term) ?>
+                   href="<?= htmlspecialchars($item->getUrl()) ?>"
+                   style="font-size: <?= $item->getFontSize() ?>px; font-weight: <?= $item->getFontWeight() ?>; color: <?= $item->getColor() ?>;"
+                   title="<?= htmlspecialchars($item->getTooltip()) ?>">
+                    <?= htmlspecialchars($item->getTerm()) ?>
                 </a>
             <?php endforeach; ?>
         </div>
