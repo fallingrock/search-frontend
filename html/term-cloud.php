@@ -1,78 +1,132 @@
 <?php
+declare(strict_types=1);
 
 require_once 'utility.php';
 
-$jsonFile = SEARCH_TERM_COUNT;
-
-$minFontPx = 14;   // font size for the least-searched term
-$maxFontPx = 56;   // font size for the most-searched term
-
-if (!is_file($jsonFile) || !is_readable($jsonFile)) {
-    fatalError("Couldn't find or read the search term count file: $jsonFile");
-}
-
-$raw = file_get_contents($jsonFile);
-$terms = json_decode($raw, true);
-
-if (json_last_error() !== JSON_ERROR_NONE || !is_array($terms)) {
-    fatalError('The search term count file is not valid JSON: ' . json_last_error_msg());
-}
-
-$maxTerms = MAX_CLOUD_SEARCH_TERMS;
-$totalTermCount = count($terms);
-
-if ($totalTermCount > $maxTerms) {
-    // Keep only the most-searched terms, then fall through to the
-    // alphabetical sort below for display order.
-    arsort($terms);
-    $terms = array_slice($terms, 0, $maxTerms, true);
-}
-
-// Alphabetical order, case-insensitive, ignoring leading punctuation/quotes.
-uksort($terms, function ($a, $b) {
-    $normalize = fn($s) => ltrim(mb_strtolower($s), "\"'“”‘’ \t");
-    return strcmp($normalize($a), $normalize($b));
-});
-
-$counts = array_values($terms);
-$minCount = $counts ? min($counts) : 0;
-$maxCount = $counts ? max($counts) : 0;
-$range = $maxCount - $minCount;
+const TITLE = 'midrange.com Search Terms';
+const MIN_FONT_PX = 14;
+const MAX_FONT_PX = 56;
 
 /**
- * Square-root scaling so a handful of very popular terms don't completely
- * dwarf everything else.
+ * Data transfer object representing a rendered term in the cloud.
  */
-function scaleFontSize(int $count, int $minCount, int $range, int $minFontPx, int $maxFontPx): float {
-    if ($range <= 0) {
-        return ($minFontPx + $maxFontPx) / 2;
+class TermCloudItem {
+    public function __construct(
+        public string $term,
+        public int    $count,
+        public float  $fontSize,
+        public int    $fontWeight,
+        public string $color,
+        public string $url,
+        public string $tooltip
+    ) {
     }
-
-    $t = sqrt(($count - $minCount) / $range);
-    return $minFontPx + $t * ($maxFontPx - $minFontPx);
-}
-
-function scaleFontWeight(int $count, int $minCount, int $range): int {
-    if ($range <= 0) {
-        return 500;
-    }
-
-    $t = ($count - $minCount) / $range;
-    return 400 + (int)round($t * 300); // 400 (normal) .. 700 (bold)
 }
 
 /**
- * Lighter blue for rarely-searched terms, darker navy for popular ones, so
- * color reinforces size/weight instead of every term looking identical.
+ * Service responsible for loading, ranking, and styling search terms.
  */
-function scaleColor(int $count, int $minCount, int $range): string {
-    $t = $range > 0 ? ($count - $minCount) / $range : 0.5;
-    $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
-    return "hsl(210, 70%, {$lightness}%)";
+class TermCloudService {
+    /**
+     * @return TermCloudItem[]
+     */
+    public static function loadTerms(
+        string $filePath,
+        int    $maxTerms,
+        int    $minFontPx = MIN_FONT_PX,
+        int    $maxFontPx = MAX_FONT_PX
+    ): array {
+        $rawTerms = self::readJsonTerms($filePath);
+        if (empty($rawTerms)) {
+            return [];
+        }
+
+        // 1. Keep only top N most-searched terms
+        if (count($rawTerms) > $maxTerms) {
+            arsort($rawTerms);
+            $rawTerms = array_slice($rawTerms, 0, $maxTerms, true);
+        }
+
+        // 2. Sort alphabetically (case-insensitive, ignoring leading quotes/punctuation)
+        $normalize = static fn(string $s): string => ltrim(mb_strtolower($s), "\"'“”‘’ \t");
+        uksort($rawTerms, static fn(string $a, string $b): int => strcmp($normalize($a), $normalize($b)));
+
+        // 3. Compute ranges for scaling
+        $counts = array_values($rawTerms);
+        $minCount = min($counts);
+        $maxCount = max($counts);
+        $range = $maxCount - $minCount;
+
+        // 4. Transform into view models
+        $items = [];
+        foreach ($rawTerms as $term => $count) {
+            $count = (int)$count;
+            $items[] = new TermCloudItem(
+                term: $term,
+                count: $count,
+                fontSize: round(self::scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx), 1),
+                fontWeight: self::scaleFontWeight($count, $minCount, $range),
+                color: self::scaleColor($count, $minCount, $range),
+                url: 'results.php?' . http_build_query([
+                    PARM_LISTNAME => 'all',
+                    PARM_QUERY => $term,
+                ]),
+                tooltip: sprintf('%d %s', $count, ngettext('search', 'searches', $count))
+            );
+        }
+
+        return $items;
+    }
+
+    private static function readJsonTerms(string $filePath): array {
+        if (!is_file($filePath) || !is_readable($filePath)) {
+            fatalError("Couldn't find or read the search term count file: {$filePath}");
+        }
+
+        $raw = file_get_contents($filePath);
+        if ($raw === false) {
+            fatalError("Failed to read search term count file: {$filePath}");
+        }
+
+        $terms = json_decode($raw, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($terms)) {
+            fatalError('The search term count file is not valid JSON: ' . json_last_error_msg());
+        }
+
+        return $terms;
+    }
+
+    /**
+     * Square-root scaling so high-frequency terms don't dwarf others.
+     */
+    private static function scaleFontSize(int $count, int $minCount, int $range, int $minFontPx, int $maxFontPx): float {
+        if ($range <= 0) {
+            return ($minFontPx + $maxFontPx) / 2;
+        }
+        $t = sqrt(($count - $minCount) / $range);
+        return $minFontPx + $t * ($maxFontPx - $minFontPx);
+    }
+
+    private static function scaleFontWeight(int $count, int $minCount, int $range): int {
+        if ($range <= 0) {
+            return 500;
+        }
+        $t = ($count - $minCount) / $range;
+        return 400 + (int)round($t * 300); // 400 (normal) .. 700 (bold)
+    }
+
+    /**
+     * Lighter blue for low search counts, darker navy for popular terms.
+     */
+    private static function scaleColor(int $count, int $minCount, int $range): string {
+        $t = $range > 0 ? ($count - $minCount) / $range : 0.5;
+        $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
+        return "hsl(210, 70%, {$lightness}%)";
+    }
 }
 
-const TITLE = "midrange.com Search Term's";
-
+// Prepare view data
+$cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TERMS);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -81,7 +135,6 @@ const TITLE = "midrange.com Search Term's";
     <?php include_once 'global-headers.php'; ?>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0370687112488491"
             crossorigin="anonymous"></script>
-
     <style>
         .term-cloud-word {
             word-break: break-word;
@@ -104,28 +157,19 @@ const TITLE = "midrange.com Search Term's";
         <hr/>
     </div>
     <p class="row text-secondary">
-        Top <?= count($terms) ?> terms, sorted alphabetically &middot; size shows how often each was searched
+        Top <?= count($cloudTerms) ?> search terms, sorted alphabetically &middot; size shows how often each was
+        searched
     </p>
     <div class="row">
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
-            <?php
-            foreach ($terms as $term => $count) {
-                $size = scaleFontSize($count, $minCount, $range, $minFontPx, $maxFontPx);
-                $weight = scaleFontWeight($count, $minCount, $range);
-                $color = scaleColor($count, $minCount, $range);
-                $searchLabel = ngettext('search', 'searches', $count);
-                $urlParms = http_build_query([
-                    PARM_LISTNAME => 'all',
-                    PARM_QUERY => $term,
-                ]);
-                ?>
+            <?php foreach ($cloudTerms as $item): ?>
                 <a class="term-cloud-word"
-                   href="results.php?<?= $urlParms ?>"
-                   style="font-size: <?= round($size, 1) ?>px; font-weight: <?= $weight ?>; color: <?= $color ?>;"
-                   title="<?= (int)$count ?> <?= $searchLabel ?>"><?= htmlspecialchars($term) ?></a>
-                <?php
-            }
-            ?>
+                   href="<?= htmlspecialchars($item->url) ?>"
+                   style="font-size: <?= $item->fontSize ?>px; font-weight: <?= $item->fontWeight ?>; color: <?= $item->color ?>;"
+                   title="<?= htmlspecialchars($item->tooltip) ?>">
+                    <?= htmlspecialchars($item->term) ?>
+                </a>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
