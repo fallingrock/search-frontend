@@ -172,9 +172,9 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
         <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
             <?php foreach ($cloudTerms as $item): ?>
                 <a class="term-cloud-word"
-                   href="<?= htmlspecialchars($item->getUrl()) ?>"
+                   href="<?= $item->getUrl() ?>"
                    style="font-size: <?= $item->getFontSize() ?>px; font-weight: <?= $item->getFontWeight() ?>; color: <?= $item->getColor() ?>;"
-                   title="<?= htmlspecialchars($item->getTooltip()) ?>">
+                   title="<?= $item->getTooltip() ?>">
                     <?= htmlspecialchars($item->getTerm()) ?>
                 </a>
             <?php endforeach; ?>
