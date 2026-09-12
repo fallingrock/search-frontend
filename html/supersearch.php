@@ -12,7 +12,7 @@ $selectedLists = filter_input(INPUT_GET, PARM_LISTS, FILTER_SANITIZE_FULL_SPECIA
 $selectedYears = filter_input(INPUT_GET, PARM_YEARS, FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY) ?: [];
 $selectedYears = array_values(array_filter($selectedYears, fn($year) => is_int($year)));
 $page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
-$fromPager = (bool)filter_input(INPUT_GET, PARM_FROM_PAGER, FILTER_VALIDATE_BOOLEAN);
+$source = ClickSource::tryFrom((string)filter_input(INPUT_GET, PARM_SOURCE, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) ?? ClickSource::UNKNOWN;
 
 require_once 'vendor/autoload.php';
 
@@ -32,6 +32,11 @@ $selectedYears = array_values(array_intersect($selectedYears, $allYears));
 $msClient = getMsClient();
 
 $listname = 'supersearch';
+
+if ($source->isLogged() && $page == 1) {
+    updateCount(SEARCH_TERM_COUNT, $query);
+}
+
 logSearch();
 
 $dateFormatter = getDateFormatter();
@@ -62,7 +67,7 @@ $urlParms = [
     PARM_QUERY => $query,
     PARM_LISTS => $selectedLists,
     PARM_YEARS => $selectedYears,
-    PARM_FROM_PAGER => true,
+    PARM_SOURCE => ClickSource::PAGER->value,
 ];
 $urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
 
@@ -119,6 +124,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 <div class="container-fluid">
     <form action="<?= $scriptName ?>" method="get" id="search-form">
         <input type="hidden" name="page" value="1">
+        <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::TOP->value ?>">
         <div class="row justify-content-center">
             <div class="col-auto" style="min-width: 320px;">
                 <div class="input-group">

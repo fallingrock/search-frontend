@@ -187,6 +187,7 @@ $dateFormatter = getDateFormatter();
                         </div>
                         <input type="hidden" name="listname" value="<?= $listname ?>">
                         <input type="hidden" name="page" value=1>
+                        <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::TOP->value ?>">
                 </form>
                 <script>
                     $(document).ready(() => {

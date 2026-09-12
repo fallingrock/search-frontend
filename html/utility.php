@@ -53,6 +53,10 @@ enum ClickSource: string {
     case PAGER = "pager";
     case CLOUD = "cloud";
     case INFSCROLL = "infscroll";
+    case TOP = "top";
+    case LIST = "list";
+    case LIST_INDEX = "list-index";
+    case SEARCH_ALL = "search-all";
     case UNKNOWN = "unknown";
 
     private const array NOT_LOGGED = [self::PAGER, self::INFSCROLL];
