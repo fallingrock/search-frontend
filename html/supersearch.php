@@ -124,7 +124,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 <div class="container-fluid">
     <form action="<?= $scriptName ?>" method="get" id="search-form">
         <input type="hidden" name="page" value="1">
-        <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::TOP->value ?>">
+        <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::SUPER_SEARCH->value ?>">
         <div class="row justify-content-center">
             <div class="col-auto" style="min-width: 320px;">
                 <div class="input-group">

@@ -57,6 +57,7 @@ enum ClickSource: string {
     case LIST = "list";
     case LIST_INDEX = "list-index";
     case SEARCH_ALL = "search-all";
+    case SUPER_SEARCH = "super-search";
     case UNKNOWN = "unknown";
 
     private const array NOT_LOGGED = [self::PAGER, self::INFSCROLL];
