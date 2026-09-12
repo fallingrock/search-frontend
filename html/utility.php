@@ -164,9 +164,9 @@ function renderSearchResult(array $hit, array $metadata = []): void {
  * @return void This method does not return a value.
  */
 function logSearch(string $message = ''): void {
-    global $listname, $page, $fromPager, $query;
+    global $listname, $page, $source, $query;
 
-    if (strlen($query) === 0 || $page > 1 || $fromPager) {
+    if (strlen($query) === 0 || $page > 1 || !$source->isLogged()) {
         return;
     }
 
