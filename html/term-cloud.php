@@ -11,50 +11,43 @@ const MAX_FONT_PX = 56;
  * Data transfer object representing a rendered term in the cloud,
  * maintaining global term boundaries statically to dynamically scale styles.
  */
-class TermCloudItem
-{
+class TermCloudItem {
     private static int $minCount = PHP_INT_MAX;
     private static int $maxCount = PHP_INT_MIN;
     private static int $range = 0;
+    private readonly string $term;
+    private readonly int $count;
 
-    public function __construct(
-            private readonly string $term,
-            private readonly int    $count
-    )
-    {
+    public function __construct(string $term, int $count) {
+        $this->count = $count;
+        $this->term = $term;
+
         self::$minCount = min(self::$minCount, $this->count);
         self::$maxCount = max(self::$maxCount, $this->count);
-
         self::$range = self::$maxCount - self::$minCount;
     }
 
-    public function getTerm(): string
-    {
+    public function getTerm(): string {
         return htmlspecialchars($this->term);
     }
 
-    private function getFontSize(): float
-    {
+    private function getFontSize(): float {
         return round(self::scaleFontSize($this->count), 1);
     }
 
-    private function getFontWeight(): int
-    {
+    private function getFontWeight(): int {
         return self::scaleFontWeight($this->count);
     }
 
-    private function getColor(): string
-    {
+    private function getColor(): string {
         return self::scaleColor($this->count);
     }
 
-    public function getStyle(): string
-    {
+    public function getStyle(): string {
         return "font-size:{$this->getFontSize()}px; font-weight:{$this->getFontWeight()}; color: {$this->getColor()};";
     }
 
-    public function getLink(): string
-    {
+    public function getLink(): string {
         $query = http_build_query([
                 PARM_LISTNAME => LISTNAME_ALL,
                 PARM_QUERY => $this->term,
@@ -64,8 +57,7 @@ class TermCloudItem
         return "results.php?$query";
     }
 
-    public function getTooltip(): string
-    {
+    public function getTooltip(): string {
         $searchTerm = ngettext('search', 'searches', $this->count);
 
         return "$this->count $searchTerm";
@@ -74,8 +66,7 @@ class TermCloudItem
     /**
      * Square-root scaling so high-frequency terms don't dwarf others.
      */
-    private static function scaleFontSize(int $count): float
-    {
+    private static function scaleFontSize(int $count): float {
         if (self::$range <= 0) {
             return (MIN_FONT_PX + MAX_FONT_PX) / 2;
         }
@@ -83,8 +74,7 @@ class TermCloudItem
         return MIN_FONT_PX + $t * (MAX_FONT_PX - MIN_FONT_PX);
     }
 
-    private static function scaleFontWeight(int $count): int
-    {
+    private static function scaleFontWeight(int $count): int {
         if (self::$range <= 0) {
             return 500;
         }
@@ -95,8 +85,7 @@ class TermCloudItem
     /**
      * Lighter blue for low search counts, darker navy for popular terms.
      */
-    private static function scaleColor(int $count): string
-    {
+    private static function scaleColor(int $count): string {
         $t = self::$range > 0 ? ($count - self::$minCount) / self::$range : 0.5;
         $lightness = 58 - $t * 38; // 58% (light) down to 20% (dark)
         return "hsl(210, 70%, $lightness%)";
@@ -106,13 +95,11 @@ class TermCloudItem
 /**
  * Service responsible for loading, ranking, and organizing search terms.
  */
-class TermCloudService
-{
+class TermCloudService {
     /**
      * @return TermCloudItem[]
      */
-    public static function loadTerms(string $filePath, int $maxTerms): array
-    {
+    public static function loadTerms(string $filePath, int $maxTerms): array {
         $rawTerms = self::readJsonTerms($filePath);
         if (empty($rawTerms)) {
             return [];
@@ -137,8 +124,7 @@ class TermCloudService
         return $items;
     }
 
-    private static function readJsonTerms(string $filePath): array
-    {
+    private static function readJsonTerms(string $filePath): array {
         if (!is_file($filePath) || !is_readable($filePath)) {
             fatalError("Couldn't find or read the search term count file: $filePath");
         }
@@ -158,7 +144,6 @@ class TermCloudService
 }
 
 $lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
-
 
 // Prepare view data
 $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TERMS);
