@@ -12,7 +12,6 @@ if (str_contains($userAgent, "curl")) {
 }
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
-$const = 'constant';
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $listname = (string)filter_input(INPUT_GET, PARM_LISTNAME, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -33,9 +32,7 @@ require_once 'vendor/autoload.php';
 loadEnvironment();
 
 // make sure the listname is valid
-$validLists = explode(",", (string)$_ENV['VALID_LISTS']);
-
-if (!in_array($listname, $validLists)) {
+if (!in_array($listname, explode(',', $_ENV['VALID_LISTS']))) {
     fatalError("Invalid listname: $listname");
 }
 
@@ -213,7 +210,7 @@ $dateFormatter = getDateFormatter();
                                     aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            <?php include_once 'help-content.php' ?>
+                            <?php include 'help-content.php' ?>
                         </div>
                     </div>
                 </div>
@@ -230,8 +227,8 @@ $dateFormatter = getDateFormatter();
     $index = $msClient->index('lists');
 
     $filter = implode(' AND ', array_filter([
-        $allLists ? null : "listname = $listname",
-        "year >= $dateLimit"
+            $allLists ? null : FIELD_LISTNAME . " = $listname",
+            FIELD_YEAR . " >= $dateLimit"
     ]));
 
     $queryParms = getCommonSearchParms();
@@ -246,6 +243,18 @@ $dateFormatter = getDateFormatter();
     $totalPages = (int)$search_results->getTotalPages();
     $currentPage = (int)$search_results->getPage();
     $encodedQuery = htmlspecialchars($query);
+
+    $urlParms = [
+            PARM_QUERY => $query, //encodedQuery,
+            PARM_LISTNAME => $listname,
+            PARM_SOURCE => ClickSource::PAGER->value,
+            PARM_SHOW_ADVANCED => $showAdvanced,
+            PARM_DATE_LIMIT => $dateLimit,
+            PARM_DATE_SORT => $dateSort,
+            PARM_REQUIRE_ALL => $requireAll,
+    ];
+
+    $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
 
     if ($totalPages == 0) {
         ?>
@@ -273,19 +282,6 @@ $dateFormatter = getDateFormatter();
         ?>
     </ul>
 </div>
-<?php
-$urlParms = [
-    PARM_QUERY => $query, //encodedQuery,
-    PARM_LISTNAME => $listname,
-    PARM_SOURCE => ClickSource::PAGER->value,
-    PARM_SHOW_ADVANCED => $showAdvanced,
-    PARM_DATE_LIMIT => $dateLimit,
-    PARM_DATE_SORT => $dateSort,
-    PARM_REQUIRE_ALL => $requireAll,
-];
-
-$urlPattern = $scriptName . '?' . PARM_PAGE . '={page}&' . http_build_query($urlParms);
-?>
 <div class="container navigation-bar text-center">
     <div class="row justify-content-center">
         <div class="col-auto">

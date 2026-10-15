@@ -5,7 +5,6 @@ require_once 'utility.php';
 const HITS_PER_PAGE = 20;
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
-$const = 'constant';
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $selectedLists = filter_input(INPUT_GET, PARM_LISTS, FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
@@ -43,14 +42,20 @@ $dateFormatter = getDateFormatter();
 
 $index = $msClient->index('lists');
 
+function buildFilter(string $field, array $values): ?string {
+    return $values ? $field . ' IN [' . implode(',', $values) . ']' : null;
+}
+
 $filterParts = array_filter([
-    $selectedLists ? '(' . implode(' OR ', array_map(fn($list) => "{$const('FIELD_LISTNAME')} = $list", $selectedLists)) . ')' : null,
-    $selectedYears ? '(' . implode(' OR ', array_map(fn($year) => "{$const('FIELD_YEAR')} = $year", $selectedYears)) . ')' : null,
+        buildFilter(FIELD_LISTNAME, $selectedLists),
+        buildFilter(FIELD_YEAR, $selectedYears),
 ]);
+
+$sort = [FIELD_DATETIME, SORTED_DESC];
 
 $searchParams = getCommonSearchParms();
 $searchParams[MS_PAGE] = $page;
-$searchParams[MS_SORT] = ["{$const('FIELD_DATETIME')}:{$const('SORTED_DESC')}"];
+$searchParams[MS_SORT] = [implode(':', $sort)];
 $searchParams[MS_FILTER] = implode(' AND ', $filterParts);
 $searchParams[MS_FACETS] = [FIELD_LISTNAME, FIELD_YEAR];
 $searchParams[MS_HITS_PER_PAGE] = HITS_PER_PAGE;
@@ -64,12 +69,13 @@ $listCounts = $facetDistribution[FIELD_LISTNAME] ?? [];
 $yearCounts = $facetDistribution[FIELD_YEAR] ?? [];
 
 $urlParms = [
-    PARM_QUERY => $query,
-    PARM_LISTS => $selectedLists,
-    PARM_YEARS => $selectedYears,
-    PARM_SOURCE => ClickSource::PAGER->value,
+        PARM_QUERY => $query,
+        PARM_LISTS => $selectedLists,
+        PARM_YEARS => $selectedYears,
+        PARM_SOURCE => ClickSource::PAGER->value,
 ];
-$urlPattern = "$scriptName?{$const('PARM_PAGE')}={page}&" . http_build_query($urlParms);
+
+$urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
 
 // size the facet boxes to fit the single longest label across both lists and years, so both boxes share one width
 $listLabels = array_map(fn($list) => $list . ' (' . ($listCounts[$list] ?? 0) . ')', $allLists);
@@ -180,7 +186,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                            name="lists[]"
                                            value="<?= htmlspecialchars($list) ?>"
                                            id="list-<?= htmlspecialchars($list) ?>"
-                                        <?= in_array($list, $selectedLists, true) ? 'checked' : '' ?>>
+                                            <?= in_array($list, $selectedLists, true) ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="list-<?= htmlspecialchars($list) ?>">
                                         <?= htmlspecialchars($list) ?>
                                         <span class="facet-count">(<?= (int)($listCounts[$list] ?? 0) ?>)</span>
@@ -206,7 +212,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                     <input class="form-check-input facet-checkbox" type="checkbox"
                                            name="years[]"
                                            value="<?= $year ?>" id="year-<?= $year ?>"
-                                        <?= in_array($year, $selectedYears, true) ? 'checked' : '' ?>>
+                                            <?= in_array($year, $selectedYears, true) ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="year-<?= $year ?>">
                                         <?= $year ?>
                                         <span class="facet-count">(<?= (int)($yearCounts[(string)$year] ?? 0) ?>)</span>
