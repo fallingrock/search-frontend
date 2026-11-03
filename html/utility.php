@@ -61,10 +61,14 @@ enum ClickSource: string {
     case SUPER_SEARCH = "super-search";
     case UNKNOWN = "unknown";
 
-    private const array NOT_LOGGED = [self::PAGER, self::INFSCROLL];
+    private const array EXCLUDED_FROM_LOGGING = [self::PAGER, self::INFSCROLL];
+
+    private static function isCountingDisabled(): bool {
+        return isset($_GET[PARM_NO_COUNT]);
+    }
 
     public function isLogged(): bool {
-        return !isset($_GET[PARM_NO_COUNT]) && !in_array($this, self::NOT_LOGGED);
+        return !self::isCountingDisabled() && !in_array($this, self::EXCLUDED_FROM_LOGGING);
     }
 }
 
