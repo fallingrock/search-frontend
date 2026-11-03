@@ -7,7 +7,7 @@ if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
 }
 
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-if (str_contains($userAgent, "curl")) {
+if (stripos($userAgent, "curl")) {
     fatalError("User agent $userAgent not allowd");
 }
 
@@ -253,6 +253,10 @@ $dateFormatter = getDateFormatter();
             PARM_DATE_SORT => $dateSort,
             PARM_REQUIRE_ALL => $requireAll,
     ];
+
+    if (!$source->isLogged()) {
+        $urlParms[PARM_NO_COUNT] = true;
+    }
 
     $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
 

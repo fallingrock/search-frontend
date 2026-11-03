@@ -2,6 +2,11 @@
 
 require_once 'utility.php';
 
+$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+if (stripos($userAgent, 'curl')) {
+    fatalError("User agent $userAgent not allowd");
+}
+
 const HITS_PER_PAGE = 20;
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
@@ -74,6 +79,10 @@ $urlParms = [
         PARM_YEARS => $selectedYears,
         PARM_SOURCE => ClickSource::PAGER->value,
 ];
+
+if (!$source->isLogged()) {
+    $urlParms[PARM_NO_COUNT] = true;
+}
 
 $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
 
