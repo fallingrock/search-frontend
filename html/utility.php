@@ -63,7 +63,7 @@ enum ClickSource: string {
     private const array NOT_LOGGED = [self::PAGER, self::INFSCROLL];
 
     public function isLogged(): bool {
-        return !in_array($this, self::NOT_LOGGED);
+        return !isset($_GET[PARM_NO_COUNT]) && !in_array($this, self::NOT_LOGGED);
     }
 }
 
