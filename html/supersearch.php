@@ -138,15 +138,23 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 </header>
 <div class="container-fluid">
     <form action="<?= $scriptName ?>" method="get" id="search-form">
-        <input type="hidden" name="page" value="1">
+        <input type="hidden" name="<?= PARM_PAGE ?>" value="1">
         <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::SUPER_SEARCH->value ?>">
+        <?php
+        if (!$source->isLogged()) {
+        ?>
+        <input type="hidden" name="<?= PARM_NO_COUNT ?>" value="1">
+        <?php
+        }
+        ?>
+
         <div class="row justify-content-center">
             <div class="col-auto" style="min-width: 320px;">
                 <div class="input-group">
                     <div class="col-auto d-none d-lg-inline">
                         <label for="search-input" class="col-form-label"></label>
                     </div>
-                    <input id="search-input" class="form-control" type="search" name="query"
+                    <input id="search-input" class="form-control" type="search" name="<?= PARM_QUERY ?>"
                            value="<?= htmlspecialchars($query) ?>"
                            placeholder="Search all lists&hellip;" autocomplete="off" required>
                     <button class="btn btn-primary btn-block" type="submit">
@@ -192,7 +200,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                             <?php foreach ($allLists as $list): ?>
                                 <div class="form-check">
                                     <input class="form-check-input facet-checkbox" type="checkbox"
-                                           name="lists[]"
+                                           name="<?= PARM_LISTS ?>[]"
                                            value="<?= htmlspecialchars($list) ?>"
                                            id="list-<?= htmlspecialchars($list) ?>"
                                             <?= in_array($list, $selectedLists, true) ? 'checked' : '' ?>>
@@ -219,7 +227,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                             <?php foreach ($allYears as $year): ?>
                                 <div class="form-check">
                                     <input class="form-check-input facet-checkbox" type="checkbox"
-                                           name="years[]"
+                                           name="<?= PARM_YEARS ?>[]"
                                            value="<?= $year ?>" id="year-<?= $year ?>"
                                             <?= in_array($year, $selectedYears, true) ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="year-<?= $year ?>">

@@ -100,7 +100,7 @@ $dateFormatter = getDateFormatter();
                             <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
                         </div>
                         <div class="col-auto">
-                            <input class="form-control" type="search" id="search-input" name="query"
+                            <input class="form-control" type="search" id="search-input" name="<?= PARM_QUERY ?>"
                                    value="<?= htmlspecialchars($query) ?>" placeholder="Search..." autocomplete="off"
                                    required>
                         </div>
@@ -115,13 +115,14 @@ $dateFormatter = getDateFormatter();
                                data-bs-target="#helpButtonModal" title="Search Help"></i>
                         </div>
                         <div class="form-check form-switch col-auto">
-                            <input class="form-check-input" type="checkbox" role="switch" name="infiniteScroll"
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   name="<?= PARM_INFINITE_SCROLL ?>"
                                    id="useInfiniteScroll" <?= condKeyword($infiniteScroll, 'checked') ?>>
                             <label class="form-check-label" for="useInfiniteScroll">Inf<span
                                         class="d-none d-lg-inline">inite</span> Scroll</label>
                         </div>
                         <div class="col-auto">
-                            <input type="checkbox" name="showAdvanced" class="btn-check" id="btn-check"
+                            <input type="checkbox" name="<?= PARM_SHOW_ADVANCED ?>" class="btn-check" id="btn-check"
                                    autocomplete="off" data-bs-toggle="collapse" data-bs-target="#advancedOptions"
                                    aria-expanded="false"
                                    aria-controls="advancedOptions" <?= condKeyword($showAdvanced, 'checked') ?>>
@@ -138,7 +139,7 @@ $dateFormatter = getDateFormatter();
                                                 class="d-none d-lg-inline"> (year)</span>:</label>
                                 </div>
                                 <div class="col-auto">
-                                    <select class="form-control" name="dateLimit" id="date-limit">
+                                    <select class="form-control" name="<?= PARM_DATE_LIMIT ?>" id="date-limit">
                                         <option value="<?= LAST_YEAR ?>" <?= condKeyword($dateLimit == LAST_YEAR, 'selected') ?>>
                                             All
                                         </option>
@@ -154,13 +155,13 @@ $dateFormatter = getDateFormatter();
                                 <div class="col-auto">
                                     <span class="col-form-label">Date sort:</span>
                                     <div class="btn-group" role="group" aria-label="Date sort">
-                                        <input type="radio" class="btn-check" name="dateSort"
+                                        <input type="radio" class="btn-check" name="<?= PARM_DATE_SORT ?>"
                                                value="<?= SORTED_ASC ?>" id="sortAsc"
                                                autocomplete="off" <?= condKeyword($dateSort === SORTED_ASC, 'checked') ?>>
                                         <label class="btn btn-outline-primary btn-sm"
                                                for="sortAsc">Asc<span
                                                     class="d-none d-lg-inline">ending</span></label>
-                                        <input type="radio" class="btn-check" name="dateSort"
+                                        <input type="radio" class="btn-check" name="<?= PARM_DATE_SORT ?>"
                                                value="<?= SORTED_DESC ?>" id="sortDesc"
                                                autocomplete="off" <?= condKeyword($dateSort === SORTED_DESC, 'checked') ?>>
                                         <label class="btn btn-outline-primary btn-sm"
@@ -170,9 +171,9 @@ $dateFormatter = getDateFormatter();
                                 </div>
                                 <div class="col-auto">
                                     <div class="form-check form-switch" role="group" aria-label="Require All Terms">
-                                        <input type="hidden" name="requireAll" value="false">
+                                        <input type="hidden" name="<?= PARM_REQUIRE_ALL ?>" value="false">
                                         <input class="form-check-input" type="checkbox" value="true"
-                                               name="requireAll"
+                                               name="<?= PARM_REQUIRE_ALL ?>"
                                                id="requireAll" <?= condKeyword($requireAll, 'checked') ?>>
                                         <label class="form-check-label" for="requireAll">
                                             Require All<span
@@ -182,9 +183,16 @@ $dateFormatter = getDateFormatter();
                                 </div>
                             </div>
                         </div>
-                        <input type="hidden" name="listname" value="<?= $listname ?>">
-                        <input type="hidden" name="page" value=1>
+                        <input type="hidden" name="<?= PARM_LISTNAME ?>" value="<?= $listname ?>">
+                        <input type="hidden" name="<?= PARM_PAGE ?>" value=1>
                         <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::TOP->value ?>">
+                        <?php
+                        if (!$source->isLogged()) {
+                            ?>
+                        <input type="hidden" name="<?= PARM_NO_COUNT ?>" value="1">
+                        <?php
+                        }
+                        ?>
                 </form>
                 <script>
                     $(document).ready(() => {
