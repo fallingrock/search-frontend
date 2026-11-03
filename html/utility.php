@@ -34,6 +34,7 @@ const PARM_REQUIRE_ALL = 'requireAll';
 const PARM_DEST = 'dest';
 const PARM_METADATA = 'metadata';
 const PARM_SOURCE = 'src';
+const PARM_NO_COUNT = 'nocount';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
