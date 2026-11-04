@@ -14,15 +14,15 @@ if (stripos($userAgent, "curl")) {
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
-$listname = (string)filter_input(INPUT_GET, PARM_LISTNAME, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-$page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
-$source = ClickSource::tryFrom((string)filter_input(INPUT_GET, PARM_SOURCE, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) ?? ClickSource::UNKNOWN;
-$infiniteScroll = (bool)filter_input(INPUT_GET, PARM_INFINITE_SCROLL, FILTER_VALIDATE_BOOLEAN);
-$dateLimit = (int)filter_input(INPUT_GET, PARM_DATE_LIMIT, FILTER_VALIDATE_INT) ?: LAST_YEAR;
-$dateSort = filter_input(INPUT_GET, PARM_DATE_SORT, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$listname = getString(PARM_LISTNAME);
+$page = (int)max(getInteger(PARM_PAGE,1),1);
+$source = ClickSource::tryFrom(getString(PARM_SOURCE)) ?? ClickSource::UNKNOWN;
+$infiniteScroll = getBoolean(PARM_INFINITE_SCROLL);
+$dateLimit = getInteger(PARM_DATE_LIMIT, LAST_YEAR);
+$dateSort = getString(PARM_DATE_SORT);
 $dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
-$showAdvanced = (bool)filter_input(INPUT_GET, PARM_SHOW_ADVANCED, FILTER_VALIDATE_BOOLEAN);
-$requireAll = (bool)filter_input(INPUT_GET, PARM_REQUIRE_ALL, FILTER_VALIDATE_BOOLEAN);
+$showAdvanced = getBoolean(PARM_SHOW_ADVANCED);
+$requireAll = getBoolean(PARM_REQUIRE_ALL);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
@@ -94,7 +94,7 @@ $dateFormatter = getDateFormatter();
         </div>
         <div class="row align-middle justify-content-center">
             <search class="col-auto">
-                <form action="<?= $scriptName ?>" method="get">
+                <form class="container" action="<?= $scriptName ?>" method="get">
                     <div class="row align-items-center">
                         <div class="col-auto d-none d-lg-inline">
                             <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
@@ -130,7 +130,7 @@ $dateFormatter = getDateFormatter();
                                                                   class="bi bi-gear"></i></label>
                         </div>
                     </div>
-                    <div class="collapse <?= condKeyword($showAdvanced, 'show') ?>"
+                    <div class="row collapse <?= condKeyword($showAdvanced, 'show') ?>"
                          id="advancedOptions">
                         <div class="card card-body">
                             <div class="row align-items-center ">
@@ -193,6 +193,7 @@ $dateFormatter = getDateFormatter();
                         <?php
                         }
                         ?>
+                    </div>
                 </form>
                 <script>
                     $(document).ready(() => {
@@ -272,6 +273,7 @@ $dateFormatter = getDateFormatter();
         ?>
         <strong>No results found</strong>
     <?php } else { ?>
+    <!--suppress JSUnresolvedReference -->
     <script>
         if ($('#useInfiniteScroll').is(':checked')) {
             $(document).ready(() => {
@@ -289,7 +291,7 @@ $dateFormatter = getDateFormatter();
     <ul class="container" id="post-list">
         <?php
         foreach ($search_results->getHits() as $hit) {
-            renderSearchResult($hit, $search_results->getRaw()['metadata']);
+            renderSearchResult($hit, $allLists, $search_results->getRaw()['metadata']);
         }
         ?>
     </ul>

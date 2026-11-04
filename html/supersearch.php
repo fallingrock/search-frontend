@@ -147,7 +147,6 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
         <?php
         }
         ?>
-
         <div class="row justify-content-center">
             <div class="col-auto" style="min-width: 320px;">
                 <div class="input-group">
@@ -180,7 +179,6 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
 
@@ -247,7 +245,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                 <?php else: ?>
                     <ul>
                         <?php foreach ($search_results->getHits() as $hit) {
-                            renderSearchResult($hit);
+                            renderSearchResult($hit, true, $search_results->getRaw()['metadata']);
                         } ?>
                     </ul>
                     <div class="text-center">

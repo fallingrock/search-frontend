@@ -2,6 +2,7 @@
 
 require_once 'vendor/autoload.php';
 
+use Meilisearch\Client;
 use PH7\JustHttp\StatusCode;
 
 const FIELD_SUBJECT = 'subject';
@@ -23,7 +24,6 @@ const MS_MATCHING_STRATEGY = 'matchingStrategy';
 const PARM_QUERY = 'query';
 const PARM_LISTS = 'lists';
 const PARM_YEARS = 'years';
-const PARM_FROM_PAGER = 'fromPager';
 const PARM_LISTNAME = 'listname';
 const PARM_PAGE = 'page';
 const PARM_INFINITE_SCROLL = 'infiniteScroll';
@@ -50,6 +50,18 @@ const MAX_CLOUD_SEARCH_TERMS = 100;
 
 const LISTNAME_ALL = 'all';
 
+/**
+ * Enumerates the possible sources of a click event.
+ *
+ * @package    ClickSource
+ * @since      This enumeration is used to track the source of click events.
+ *
+ * @method string value() Gets the value of this enumeration.
+ * @method static ClickSource[] values() Gets an array of all values in this enumeration.
+ * @method static ClickSource|null valueOf(string $name) Gets the enumeration value for the specified name.
+ *
+ * @var string The string representation of the click source.
+ */
 enum ClickSource: string {
     case PAGER = "pager";
     case CLOUD = "cloud";
@@ -72,11 +84,53 @@ enum ClickSource: string {
     }
 }
 
+/**
+ * Retrieve boolean parameter value passed on get request
+ *
+ * @param string $var_name parameter name
+ * @return bool true if parameter is set, false otherwise
+ */
+function getBoolean(string $var_name) : bool {
+    return (bool)filter_input(INPUT_GET, $var_name, FILTER_VALIDATE_BOOLEAN);
+}
+
+/**
+ * Retrieve integer parameter value passed on get request
+ *
+ * @param string $var_name parameter name
+ * @return int integer value of parameter, otherwise default if passed, 0 if not passed.
+ */
+function getInteger(string $var_name, int $default = 0) : int {
+    return (int)filter_input(INPUT_GET, $var_name, FILTER_VALIDATE_INT) ?: $default;
+}
+
+/**
+ * Retrieve string parameter value passed on get request
+ *
+ * @param string $var_name parameter name
+ * @return string value of parameter
+ */
+function getString(string $var_name) : string {
+    return (string)filter_input(INPUT_GET, $var_name, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+}
+
+/**
+ * Returns the provided keyword if the condition is met, otherwise returns an empty string.
+ *
+ * @param bool $condition The condition to check. If true, the keyword will be returned.
+ * @param string $keyword The keyword to return if the condition is met.
+ * @return string The keyword if the condition is met, otherwise an empty string.
+ */
 function condKeyword(bool $condition, string $keyword): string {
     return $condition ? $keyword : EMPTY_STRING;
 }
 
-function getMsClient() {
+/**
+ * Retrieve Meilisearch client, set headers to return metadata and make sure connection is goood
+ *
+ * @return Client
+ */
+function getMsClient() : Client {
 
     loadEnvironment();
 
@@ -86,27 +140,32 @@ function getMsClient() {
     $httpHeaders = ['Meili-Include-Metadata' => 'true'];
 
     $guzzleClient = new GuzzleHttp\Client([
-        'headers' => $httpHeaders
+            'headers' => $httpHeaders
     ]);
 
     $msClient = new Meilisearch\Client($meilisearch_url, $meilisearch_key, $guzzleClient);
 
     if (!$msClient->isHealthy()) {
-        logSearch("Meilisearch at $meilisearch_url not healthy");
-        http_response_code(StatusCode::SERVICE_UNAVAILABLE);
-        ?>
-        <h1><?= StatusCode::SERVICE_UNAVAILABLE ?> Service Unavalable</h1>
-        <p>The search engine is temporarily unavailable, please try again later.</p>
-        <p>If this continues, please contact david (at) midrange.com.</p>
-        <?php
-
-        exit;
+        fatalError("Meilisearch at $meilisearch_url not healthy");
     }
 
     return $msClient;
 }
 
+/**
+ * Load environment from .env filer
+ *
+ * @return void
+ */
 function loadEnvironment(): void {
+    static $alreadyRun = false;
+
+    if ($alreadyRun) {
+        return;
+    }
+
+    $alreadyRun = true;
+
     $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
     try {
         $dotenv->load();
@@ -127,10 +186,10 @@ function loadEnvironment(): void {
  *                   - FIELD_SUBJECT: The subject or title of the post (string).
  *                   - FIELD_BODY: The body or content of the post (string).
  *                   - FIELD_DATETIME: The datetime of when the post was made (string).
- *
+ * @param array $metadata metadata to be encoded along with link
  * @return void This method does not return a value, as it outputs directly to the browser.
  */
-function renderSearchResult(array $hit, array $metadata = []): void {
+function renderSearchResult(array $hit, bool $allLists, array $metadata = []): void {
     global $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
@@ -148,16 +207,17 @@ function renderSearchResult(array $hit, array $metadata = []): void {
     }
 
     $urlParms = http_build_query([
-        PARM_DEST => $post_url,
-        PARM_METADATA => encodeMetadata($metadata),
+            PARM_DEST => $post_url,
+            PARM_METADATA => encodeMetadata($metadata),
     ]);
 
     ?>
     <li class="post">
-        <a href="redirect.php?<?= $urlParms ?>"><?= $subject ?></a>
-        &mdash; <?= $author ?> (<?= $postedTo ?>) <i><?= $datetime ?></i>
+        <a class="post-link" href="redirect.php?<?= $urlParms ?>"><?= $subject ?></a>
+        &mdash; <span class="post-author"><?= $author ?></span> <?= $allLists ? "($postedTo)" : '' ?> <i><?= $datetime
+            ?></i>
         <br>
-        <?= $body ?>
+        <span class="post-body"><?= $body ?></span>
     </li>
     <?php
 }
@@ -182,7 +242,7 @@ function logSearch(string $message = ''): void {
     $remoteHost = $_SERVER['REMOTE_HOST'] ?? $_SERVER['REMOTE_ADDR'];
     $currentDate = date('Y-m-d H:i:s');
     $text = sprintf("%s,%s,\"%s\",%s,\"%s\",%s,%s,%s\n", $currentDate, $listname, $query, $remoteHost, $userAgent,
-        $message, $location, $language);
+            $message, $location, $language);
     file_put_contents("../querylog.csv", $text, FILE_APPEND);
 }
 
@@ -254,7 +314,13 @@ END;
     return $html;
 }
 
-function fatalError(string $error): void {
+/**
+ * Handle fatal error by sending message to error log and emitting error message to browser
+ *
+ * @param string $error error message to log
+ * @return void
+ */
+function fatalError(string $error): never {
     error_log($error);
 
     if (ob_get_level()) {
@@ -278,25 +344,45 @@ function getDateFormatter(): IntlDateFormatter {
     $primaryLocale = explode(',', $locale)[0]; // "en-US"
 
     return new IntlDateFormatter(
-        $primaryLocale,
-        IntlDateFormatter::SHORT, // date style
-        IntlDateFormatter::NONE   // time style
+            $primaryLocale,
+            IntlDateFormatter::SHORT, // date style
+            IntlDateFormatter::NONE   // time style
     );
 }
 
+/**
+ * Returns an array of common search parameters used by the search engine.
+ *
+ * @return array An array containing the common search parameters.
+ *               The array contains the following key-value pairs:
+ *               - attributesToHighlight: An array of fields to highlight in search results.
+ *               - attributesToRetrieve: An array of fields to retrieve from the search engine.
+ *               - attributesToCrop: An array of fields to crop in search results.
+ *               - cropLength: The length of the cropped field.
+ *               - cropMarker: The marker to use when cropping a field.
+ *               - highlightPreTag: The tag to use before highlighting a field.
+ *               - highlightPostTag: The tag to use after highlighting a field.
+ *               - showPerformanceDetails: A boolean indicating whether to show performance details.
+ */
 function getCommonSearchParms(): array {
     return [
-        'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
-        'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
-        'attributesToCrop' => [FIELD_BODY],
-        'cropLength' => 30,
-        'cropMarker' => '&hellip;',
-        'highlightPreTag' => '<mark>',
-        'highlightPostTag' => '</mark>',
-        'showPerformanceDetails' => false,
+            'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
+            'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
+            'attributesToCrop' => [FIELD_BODY],
+            'cropLength' => 30,
+            'cropMarker' => '&hellip;',
+            'highlightPreTag' => '<mark>',
+            'highlightPostTag' => '</mark>',
+            'showPerformanceDetails' => false,
     ];
 }
 
+/**
+ * Encodes metadata into a base64-encoded JSON string.
+ *
+ * @param array $metadata The metadata to be encoded.
+ * @return string A base64-encoded JSON string representing the metadata.
+ */
 function encodeMetadata(array $metadata): string {
     if (empty($metadata)) {
         return '';
@@ -306,12 +392,26 @@ function encodeMetadata(array $metadata): string {
     return base64_encode($json);
 }
 
+/**
+ * Decodes metadata from an encoded string.
+ *
+ * @param string $encoded The encoded metadata string.
+ *
+ * @return object The decoded metadata as a PHP object.
+ */
 function decodeMetadata(string $encoded) {
     $json = base64_decode($encoded);
 
     return json_decode($json);
 }
 
+/**
+ * Updates the term count in the specified JSON file.
+ *
+ * @param string $jsonFile The path to the JSON file to update.
+ * @param string $term The term to update the count for.
+ * @return void This method does not return a value.
+ */
 function updateCount(string $jsonFile, string $term): void {
     $term = mb_strtolower(trim($term));
     if (strlen($term) === 0) {
