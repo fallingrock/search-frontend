@@ -92,10 +92,10 @@ $dateFormatter = getDateFormatter();
                 <h1>midrange.com <?= $listTitle ?><span class="d-none d-lg-inline">archive</span> search</h1>
             </div>
         </div>
-        <div class="row align-middle justify-content-center">
-            <search class="col-auto">
-                <form class="container" action="<?= $scriptName ?>" method="get">
-                    <div class="row align-items-center">
+        <div class="row">
+            <search class="col-12">
+                <form action="<?= $scriptName ?>" method="get">
+                    <div class="row justify-content-center align-items-center">
                         <div class="col-auto d-none d-lg-inline">
                             <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
                         </div>
@@ -130,9 +130,10 @@ $dateFormatter = getDateFormatter();
                                                                   class="bi bi-gear"></i></label>
                         </div>
                     </div>
-                    <div class="row collapse <?= condKeyword($showAdvanced, 'show') ?>"
+                    <div class="row justify-content-center collapse <?= condKeyword($showAdvanced, 'show') ?>"
                          id="advancedOptions">
-                        <div class="card card-body">
+                        <div class="col-auto mt-2">
+                            <div class="card card-body">
                             <div class="row align-items-center ">
                                 <div class="col-auto">
                                     <label for="date-limit" class="col-auto col-form-label">Search through<span
@@ -181,6 +182,7 @@ $dateFormatter = getDateFormatter();
                                         </label>
                                     </div>
                                 </div>
+                            </div>
                             </div>
                         </div>
                         <input type="hidden" name="<?= PARM_LISTNAME ?>" value="<?= $listname ?>">
