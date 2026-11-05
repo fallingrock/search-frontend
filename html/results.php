@@ -11,7 +11,7 @@ if (stripos($userAgent, "curl")) {
     fatalError("User agent $userAgent not allowd");
 }
 
-$scriptName = (string)$_SERVER['SCRIPT_NAME'];
+define('SCRIPT_NAME',(string)$_SERVER['SCRIPT_NAME'] );
 
 $query = (string)filter_input(INPUT_GET, PARM_QUERY);
 $listname = getString(PARM_LISTNAME);
@@ -57,9 +57,15 @@ $dateFormatter = getDateFormatter();
 <html lang="en">
 <head>
     <title><?= $listTitle ?>List Search</title>
-    <?php include_once 'global-headers.php'; ?>
-    <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
+    <?php
+    include_once 'global-headers.php';
 
+    if ($infiniteScroll) {
+    ?>
+    <script src="https://cdn.jsdelivr.net/npm/infinite-scroll@5.0.0/dist/infinite-scroll.pkgd.min.js"></script>
+    <?php
+    }
+    ?>
     <style>
         #scrollup {
             width: 50px;
@@ -94,7 +100,7 @@ $dateFormatter = getDateFormatter();
         </div>
         <div class="row">
             <search class="col-12">
-                <form action="<?= $scriptName ?>" method="get">
+                <form action="<?= SCRIPT_NAME ?>" method="get">
                     <div class="row justify-content-center align-items-center">
                         <div class="col-auto d-none d-lg-inline">
                             <label for="search-input" class="col-form-label">Search <?= $listname ?>:</label>
@@ -198,14 +204,23 @@ $dateFormatter = getDateFormatter();
                     </div>
                 </form>
                 <script>
-                    $(document).ready(() => {
-                        $('#useInfiniteScroll').on('change', () => {
-                            let url = new URL(window.location.href);
+                    $(() => {
+                        const infScrollControl = $('#useInfiniteScroll');
+                        infScrollControl.on('change', () => {
+                            const url = new URL(window.location.href);
                             // toggle infinite scroll
-                            url.searchParams.set('infiniteScroll', $('#useInfiniteScroll').is(':checked'));
+                            url.searchParams.set('<?= PARM_INFINITE_SCROLL ?>', infScrollControl.is(':checked'));
                             // start back at page 1
-                            url.searchParams.set('page', '1');
+                            url.searchParams.set('<?= PARM_PAGE ?>', '1');
                             url.searchParams.set('<?= PARM_SOURCE ?>', '<?= ClickSource::INFSCROLL->value ?>');
+                            <?php
+                            if (!$source->isLogged()) {
+                            ?>
+                            url.searchParams.set('<?= PARM_NO_COUNT ?>', '1');
+                            <?php
+                            }
+                            ?>
+
                             window.location.href = url.href;
                         });
                     });
@@ -269,7 +284,7 @@ $dateFormatter = getDateFormatter();
         $urlParms[PARM_NO_COUNT] = true;
     }
 
-    $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
+    $urlPattern = sprintf("%s?%s={page}&%s", SCRIPT_NAME, PARM_PAGE, http_build_query($urlParms));
 
     if ($totalPages == 0) {
         ?>

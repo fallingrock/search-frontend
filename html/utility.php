@@ -399,7 +399,7 @@ function encodeMetadata(array $metadata): string {
  *
  * @return object The decoded metadata as a PHP object.
  */
-function decodeMetadata(string $encoded) {
+function decodeMetadata(string $encoded): object {
     $json = base64_decode($encoded);
 
     return json_decode($json);
