@@ -8,7 +8,7 @@
 <h1>Search Help</h1>
 <hr/>
 <div class="container">
-    <?php include_once 'help-content.php' ?>
+    <div hx-get='/help-content.php?brief=1' hx-trigger='load'>Loading help &hellip;</div>
     <button class="btn btn-primary btn-sm" onclick="window.close()">Close</button>
 </div>
 </body>

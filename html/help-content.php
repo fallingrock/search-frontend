@@ -1,11 +1,5 @@
 <?php
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
-    // reject if the user is trying to access the search page directly,
-    http_response_code(404);
-    exit(0);
-}
-
-$advancedClass = in_array($_SERVER['SCRIPT_NAME'], ['/search-help.php', '/supersearch.php']) ? 'visually-hidden' : '';
+$advancedClass = isset($_GET["brief"]) ? 'visually-hidden' : '';
 ?>
 <ul class="text-start">
     <li>To search for a phrase, surround in double quotes. Example: <code>"rpg procedure"</code>.</li>

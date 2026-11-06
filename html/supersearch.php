@@ -136,7 +136,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                        title="This function is in active development. It may break at any moment.">Beta</sup>
     </h1>
 </header>
-<div class="container-fluid">
+<search class="container-fluid">
     <form action="<?= $scriptName ?>" method="get" id="search-form">
         <input type="hidden" name="<?= PARM_PAGE ?>" value="1">
         <input type="hidden" name="<?= PARM_SOURCE ?>" value="<?= ClickSource::SUPER_SEARCH->value ?>">
@@ -149,20 +149,31 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
         ?>
         <div class="row justify-content-center">
             <div class="col-auto" style="min-width: 320px;">
-                <div class="input-group">
+                <div class="input-group  align-items-center">
                     <div class="col-auto d-none d-lg-inline">
                         <label for="search-input" class="col-form-label"></label>
                     </div>
-                    <input id="search-input" class="form-control" type="search" name="<?= PARM_QUERY ?>"
+                    <div class="col-auto mx-2">
+                        <input id="search-input" class="form-control" type="search" name="<?= PARM_QUERY ?>"
                            value="<?= htmlspecialchars($query) ?>"
                            placeholder="Search all lists&hellip;" autocomplete="off" required>
-                    <button class="btn btn-primary btn-block" type="submit">
+                    </div>
+                    <div class='col-auto mx-2'>
+                        <button class="btn btn-primary btn-block" type="submit" id="search-button">
                         <i class="bi bi-search"></i>&nbsp;<span
                                 class="d-none d-lg-inline">&nbsp;Search</span>
                     </button>
-                    &nbsp;
-                    <i id="help-button" class="align-middle bi bi-question-circle" data-bs-toggle="modal"
-                       data-bs-target="#helpButtonModal" title="Search Help"></i>
+                    </div>
+                    <div class='mx-2 col-auto'>
+                        <i id="help-button"
+                           class="justify-items-center bi bi-question-circle"
+                           data-bs-toggle="modal"
+                           data-bs-target="#helpButtonModal"
+                           hx-get='/help-content.php?brief=1'
+                           hx-target='#help-content-body'
+                           hx-trigger='click'
+                           title="Search Help"></i>
+                    </div>
                 </div>
                 <div class="modal fade" id="helpButtonModal" tabindex="-1" aria-labelledby="helpButtonModalLabel"
                      aria-hidden="true">
@@ -173,8 +184,8 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"
                                         aria-label="Close"></button>
                             </div>
-                            <div class="modal-body">
-                                <?php include_once 'help-content.php' ?>
+                            <div class="modal-body" id="help-content-body">
+                                <p>Loading help &hellip;</p>
                             </div>
                         </div>
                     </div>
@@ -258,7 +269,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
             </div>
         </div>
     </form>
-</div>
+</search>
 <script>
     $(() => {
         // re-run the search as soon as a facet checkbox changes, resetting back to page 1

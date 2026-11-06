@@ -84,10 +84,6 @@ $dateFormatter = getDateFormatter();
             left: 10px;
             display: none;
         }
-
-        html {
-            scrollbar-gutter: stable;
-        }
     </style>
 </head>
 <body>
@@ -117,8 +113,14 @@ $dateFormatter = getDateFormatter();
                             </button>
                         </div>
                         <div class="col-auto">
-                            <i id="help-button" class="bi bi-question-circle" data-bs-toggle="modal"
-                               data-bs-target="#helpButtonModal" title="Search Help"></i>
+                            <i id="help-button"
+                               class="bi bi-question-circle"
+                               data-bs-toggle="modal"
+                               data-bs-target="#helpButtonModal"
+                               hx-get='/help-content.php'
+                               hx-target='#help-content-body'
+                               hx-trigger='click'
+                               title="Search Help"></i>
                         </div>
                         <div class="form-check form-switch col-auto">
                             <input class="form-check-input" type="checkbox" role="switch"
@@ -235,8 +237,8 @@ $dateFormatter = getDateFormatter();
                             <button type="button" class="btn-close" data-bs-dismiss="modal"
                                     aria-label="Close"></button>
                         </div>
-                        <div class="modal-body">
-                            <?php include 'help-content.php' ?>
+                        <div class="modal-body" id="help-content-body">
+                            <p>Loading help &hellip;</p>
                         </div>
                     </div>
                 </div>
