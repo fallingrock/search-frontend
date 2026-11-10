@@ -8,6 +8,6 @@ Header set Referrer-Policy "origin"
     Require all denied
 </FilesMatch>
 
-<Location "/vendor">
-    Require all denied
-</Location>
+RewriteEngine On
+# Blocks exact match for /private-path or /private-path/
+RewriteRule ^vendor - [F,L]
