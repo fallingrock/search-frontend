@@ -413,6 +413,10 @@ function decodeMetadata(string $encoded): object {
  * @return void This method does not return a value.
  */
 function updateCount(string $jsonFile, string $term): void {
+    if (strlen($term) < 2) {
+        return;
+    }
+
     $term = mb_strtolower(trim($term));
     if (strlen($term) === 0) {
         return;
@@ -450,4 +454,16 @@ function updateCount(string $jsonFile, string $term): void {
         flock($fp, LOCK_UN);
         fclose($fp);
     }
+}
+
+function extractTerms(string $input): array {
+    preg_match_all('/"([^"]*)"|(\S+)/', $input, $matches);
+
+    return array_map(
+        fn($quoted, $unquoted) => $quoted !== '' || $unquoted === ''
+            ? $quoted
+            : $unquoted,
+        $matches[1],
+        $matches[2]
+    );
 }

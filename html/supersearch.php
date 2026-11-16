@@ -38,7 +38,9 @@ $msClient = getMsClient();
 $listname = 'supersearch';
 
 if ($source->isLogged() && $page == 1) {
-    updateCount(SEARCH_TERM_COUNT, $query);
+    foreach (extractTerms($query) as $term) {
+        updateCount(SEARCH_TERM_COUNT, $term);
+    }
 }
 
 logSearch();

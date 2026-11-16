@@ -45,7 +45,9 @@ $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 $msClient = getMsClient();
 
 if ($source->isLogged() && $page == 1) {
-    updateCount(SEARCH_TERM_COUNT, $query);
+    foreach (extractTerms($query) as $term) {
+        updateCount(SEARCH_TERM_COUNT, $term);
+    }
 }
 
 logSearch();
