@@ -49,10 +49,10 @@ class TermCloudItem {
 
     public function getLink(): string {
         $query = http_build_query([
-                PARM_LISTNAME => LISTNAME_ALL,
-                PARM_QUERY => $this->term,
-                PARM_SOURCE => ClickSource::CLOUD->value,
-        ]);
+                                      PARM_LISTNAME => LISTNAME_ALL,
+                                      PARM_QUERY => $this->term,
+                                      PARM_SOURCE => ClickSource::CLOUD->value,
+                                  ]);
 
         return "results.php?$query";
     }
@@ -180,8 +180,32 @@ $cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TE
         <p class="text-secondary">
             Top <?= count($cloudTerms) ?> search terms, sorted alphabetically &middot; size shows how often each was
             searched
+            <i id='help-button'
+               class='bi bi-question-circle'
+               data-bs-toggle='modal'
+               data-bs-target='#helpButtonModal'
+               title='Term Cloud Help'></i>
         </p>
     </div>
+    <div class='modal fade' id='helpButtonModal' tabindex='-1' aria-labelledby='helpButtonModalLabel'
+         aria-hidden='true'>
+        <div class='modal-dialog'>
+            <div class='modal-content'>
+                <div class='modal-header'>
+                    <h1 class='modal-title fs-5' id='helpButtonModalLabel'>Search Term Cloud Help</h1>
+                    <button type='button' class='btn-close' data-bs-dismiss='modal'
+                            aria-label='Close'></button>
+                </div>
+                <div class='modal-body' id='help-content-body'>
+                    <p>This page shows the top search terms, sorted alphabetically. The size of the term shows how often
+                        it was searched.</p>
+                    <p>When searching, each term is recorded individually except when the term is quoted, in which
+                        case the quoted text is considered the search term.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </header>
 <div class="container">
     <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
