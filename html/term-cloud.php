@@ -99,16 +99,16 @@ class TermCloudService {
     /**
      * @return TermCloudItem[]
      */
-    public static function loadTerms(string $filePath, int $maxTerms): array {
-        $rawTerms = self::readJsonTerms($filePath);
+    public static function loadTerms(): array {
+        $rawTerms = self::readJsonTerms();
         if (empty($rawTerms)) {
             return [];
         }
 
         // 1. Keep only top N most-searched terms
-        if (count($rawTerms) > $maxTerms) {
+        if (count($rawTerms) > MAX_CLOUD_SEARCH_TERMS) {
             arsort($rawTerms);
-            $rawTerms = array_slice($rawTerms, 0, $maxTerms, true);
+            $rawTerms = array_slice($rawTerms, 0, MAX_CLOUD_SEARCH_TERMS, true);
         }
 
         // 2. Sort alphabetically (case-insensitive, ignoring leading quotes/punctuation)
@@ -124,14 +124,14 @@ class TermCloudService {
         return $items;
     }
 
-    private static function readJsonTerms(string $filePath): array {
-        if (!is_file($filePath) || !is_readable($filePath)) {
-            fatalError("Couldn't find or read the search term count file: $filePath");
+    private static function readJsonTerms(): array {
+        if (!is_file(SEARCH_TERM_COUNT) || !is_readable(SEARCH_TERM_COUNT)) {
+            fatalError("Couldn't find or read the search term count file: " . SEARCH_TERM_COUNT);
         }
 
-        $raw = file_get_contents($filePath);
+        $raw = file_get_contents(SEARCH_TERM_COUNT);
         if ($raw === false) {
-            fatalError("Failed to read search term count file: $filePath");
+            fatalError("Failed to read search term count file: " . SEARCH_TERM_COUNT);
         }
 
         $terms = json_decode($raw, true);
@@ -146,7 +146,7 @@ class TermCloudService {
 $lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
 
 // Prepare view data
-$cloudTerms = TermCloudService::loadTerms(SEARCH_TERM_COUNT, MAX_CLOUD_SEARCH_TERMS);
+$cloudTerms = TermCloudService::loadTerms();
 ?>
 <!DOCTYPE html>
 <html lang="en">
