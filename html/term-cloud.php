@@ -201,6 +201,9 @@ $cloudTerms = TermCloudService::loadTerms();
                         it was searched.</p>
                     <p>When searching, each term is recorded individually except when the term is quoted, in which
                         case the quoted text is considered the search term.</p>
+                    <p><i class='bi bi-cursor'></i>&nbsp;Hover over a search term to see how many times it was searched
+                        .</p>
+                    <p><i class='bi bi-search'></i>&nbsp;Click on a term to search for it.</p>
                 </div>
             </div>
         </div>
