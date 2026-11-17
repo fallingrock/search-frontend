@@ -216,12 +216,22 @@ $cloudTerms = TermCloudService::loadTerms();
             <a class="term-cloud-word link-underline link-underline-opacity-0 link-underline-opacity-75-hover"
                href="<?= $item->getLink() ?>"
                style="<?= $item->getStyle() ?>;"
-               title="<?= $item->getTooltip() ?>"><?= $item->getTerm() ?></a>
+               title="<?= $item->getTooltip() ?>"
+               data-bs-toggle='tooltip'><?= $item->getTerm() ?></a>
         <?php endforeach; ?>
     </div>
 </div>
 <footer class="container">
     <p class="text-secondary">Last updated: <?= $lastUpdated ?></p>
 </footer>
+<!--suppress JSUnresolvedReference -->
+<script>
+    const tooltipProps = {
+        placement: 'auto',
+        delay: {'show': 500, 'hide': 100}
+    };
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl, tooltipProps));
+</script>
 </body>
 </html>
