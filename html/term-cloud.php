@@ -125,10 +125,6 @@ class TermCloudService {
     }
 
     private static function readJsonTerms(): array {
-        if (!is_file(SEARCH_TERM_COUNT) || !is_readable(SEARCH_TERM_COUNT)) {
-            fatalError("Couldn't find or read the search term count file: " . SEARCH_TERM_COUNT);
-        }
-
         $raw = file_get_contents(SEARCH_TERM_COUNT);
         if ($raw === false) {
             fatalError("Failed to read search term count file: " . SEARCH_TERM_COUNT);
