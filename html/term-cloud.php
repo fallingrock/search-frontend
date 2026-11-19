@@ -32,15 +32,15 @@ class TermCloudItem {
     }
 
     private function getFontSize(): float {
-        return round(self::scaleFontSize($this->count), 1);
+        return round(self::scaleFontSize($this->count - 1), 1);
     }
 
     private function getFontWeight(): int {
-        return self::scaleFontWeight($this->count);
+        return self::scaleFontWeight($this->count - 1);
     }
 
     private function getColor(): string {
-        return self::scaleColor($this->count);
+        return self::scaleColor($this->count - 1);
     }
 
     public function getStyle(): string {
@@ -118,7 +118,9 @@ class TermCloudService {
         // 3. Transform into view models
         $items = [];
         foreach ($rawTerms as $term => $count) {
-            $items[] = new TermCloudItem((string)$term, (int)$count);
+            if ($count > 1) {
+                $items[] = new TermCloudItem((string)$term, (int)$count);
+            }
         }
 
         return $items;
@@ -194,7 +196,7 @@ $cloudTerms = TermCloudService::loadTerms();
                 </div>
                 <div class='modal-body' id='help-content-body'>
                     <p>This page shows the top search terms, sorted alphabetically. The size of the term shows how often
-                        it was searched.</p>
+                        it was searched. Only terms with more than one search are included.</p>
                     <p>When searching, each term is recorded individually except when the term is quoted, in which
                         case the quoted text is considered the search term.</p>
                     <p><i class='bi bi-cursor'></i>&nbsp;Hover over a search term to see how many times it was searched
