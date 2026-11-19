@@ -4,8 +4,8 @@ declare(strict_types=1);
 require_once 'utility.php';
 
 const TITLE = 'midrange.com Search Terms';
-const MIN_FONT_PX = 14;
-const MAX_FONT_PX = 56;
+const MIN_FONT_PX = 20;
+const MAX_FONT_PX = 60;
 
 /**
  * Data transfer object representing a rendered term in the cloud,
@@ -70,8 +70,12 @@ class TermCloudItem {
         if (self::$range <= 0) {
             return (MIN_FONT_PX + MAX_FONT_PX) / 2;
         }
-        $t = sqrt(($count - self::$minCount) / self::$range);
-        return MIN_FONT_PX + $t * (MAX_FONT_PX - MIN_FONT_PX);
+
+        $weight = log($count) / log(self::$maxCount);
+//        $weight = sqrt($count) / sqrt(self::$maxCount);
+        $size = MIN_FONT_PX + ((MAX_FONT_PX - MIN_FONT_PX) * $weight);
+
+        return round($size, 1);
     }
 
     private static function scaleFontWeight(int $count): int {
@@ -145,6 +149,13 @@ $lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
 
 // Prepare view data
 $cloudTerms = TermCloudService::loadTerms();
+
+$cache_duration = 3600; // 1 hour
+$ts = gmdate('D, d M Y H:i:s', time() + $cache_duration) . ' GMT';
+
+header("Expires: $ts");
+header('Pragma: cache');
+header("Cache-Control: max-age=$cache_duration, public");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,13 +206,19 @@ $cloudTerms = TermCloudService::loadTerms();
                             aria-label='Close'></button>
                 </div>
                 <div class='modal-body' id='help-content-body'>
-                    <p>This page shows the top search terms, sorted alphabetically. The size of the term shows how often
+                    <p><i class="bi bi-info-circle"></i>&nbsp;This page shows the top search terms, sorted
+                        alphabetically. The size of the term shows
+                        how often
                         it was searched. Only terms with more than one search are included.</p>
-                    <p>When searching, each term is recorded individually except when the term is quoted, in which
-                        case the quoted text is considered the search term.</p>
+                    <p><i class="bi bi-search"></i>&nbsp;When searching, each term is recorded individually except when
+                        the
+                        term is quoted, in which case the quoted text is considered the search term.</p>
                     <p><i class='bi bi-cursor'></i>&nbsp;Hover over a search term to see how many times it was searched
                         .</p>
                     <p><i class='bi bi-search'></i>&nbsp;Click on a term to search for it.</p>
+                    <p><i class='bi bi-envelope'></i>&nbsp;If you have questions or comments about this page, please
+                        contact
+                        david (at) midrange.com.</p>
                 </div>
             </div>
         </div>
