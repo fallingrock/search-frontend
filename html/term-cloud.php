@@ -196,34 +196,6 @@ header("Cache-Control: max-age=$cache_duration, public");
                title='Term Cloud Help'></i>
         </p>
     </div>
-    <div class='modal fade' id='helpButtonModal' tabindex='-1' aria-labelledby='helpButtonModalLabel'
-         aria-hidden='true'>
-        <div class='modal-dialog'>
-            <div class='modal-content'>
-                <div class='modal-header'>
-                    <h1 class='modal-title fs-5' id='helpButtonModalLabel'>Search Term Cloud Help</h1>
-                    <button type='button' class='btn-close' data-bs-dismiss='modal'
-                            aria-label='Close'></button>
-                </div>
-                <div class='modal-body' id='help-content-body'>
-                    <p><i class="bi bi-info-circle"></i>&nbsp;This page shows the top search terms, sorted
-                        alphabetically. The size of the term shows
-                        how often
-                        it was searched. Only terms with more than one search are included.</p>
-                    <p><i class="bi bi-search"></i>&nbsp;When searching, each term is recorded individually except when
-                        the
-                        term is quoted, in which case the quoted text is considered the search term.</p>
-                    <p><i class='bi bi-cursor'></i>&nbsp;Hover over a search term to see how many times it was searched
-                        .</p>
-                    <p><i class='bi bi-search'></i>&nbsp;Click on a term to search for it.</p>
-                    <p><i class='bi bi-envelope'></i>&nbsp;If you have questions or comments about this page, please
-                        contact
-                        david (at) midrange.com.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
 </header>
 <div class="container">
     <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
@@ -236,7 +208,7 @@ header("Cache-Control: max-age=$cache_duration, public");
         <?php endforeach; ?>
     </div>
 </div>
-<footer class="container">
+<footer class="container mt-3">
     <p class="text-secondary">Last updated: <?= $lastUpdated ?></p>
 </footer>
 <!--suppress JSUnresolvedReference -->
@@ -248,5 +220,32 @@ header("Cache-Control: max-age=$cache_duration, public");
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
     [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl, tooltipProps));
 </script>
+<div class='modal fade' id='helpButtonModal' tabindex='-1' aria-labelledby='helpButtonModalLabel'
+     aria-hidden='true'>
+    <div class='modal-dialog'>
+        <div class='modal-content'>
+            <div class='modal-header'>
+                <h1 class='modal-title fs-5' id='helpButtonModalLabel'>Search Term Cloud Help</h1>
+                <button type='button' class='btn-close' data-bs-dismiss='modal'
+                        aria-label='Close'></button>
+            </div>
+            <div class='modal-body' id='help-content-body'>
+                <p><i class='bi bi-info-circle'></i>&nbsp;This page shows the top search terms, sorted
+                    alphabetically. The size of the term shows
+                    how often
+                    it was searched. Only terms with more than one search are included.</p>
+                <p><i class='bi bi-search'></i>&nbsp;When searching, each term is recorded individually except when
+                    the
+                    term is quoted, in which case the quoted text is considered the search term.</p>
+                <p><i class='bi bi-cursor'></i>&nbsp;Hover over a search term to see how many times it was searched
+                    .</p>
+                <p><i class='bi bi-search'></i>&nbsp;Click on a term to search for it.</p>
+                <p><i class='bi bi-envelope'></i>&nbsp;If you have questions or comments about this page, please
+                    contact
+                    david (at) midrange.com.</p>
+            </div>
+        </div>
+    </div>
+</div>
 </body>
 </html>
