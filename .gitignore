@@ -4,3 +4,5 @@
 /search-term-count.json
 /link-count.json
 /list_inc
+/.idea/
+*.iml
