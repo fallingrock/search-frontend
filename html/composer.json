@@ -1,6 +1,6 @@
 {
   "require": {
-    "php": ">=8.3",
+    "php": ">=8.5",
     "meilisearch/meilisearch-php": "^v1.17.0",
     "php-http/curl-client": "^2.4",
     "nyholm/psr7": "^1.0",
@@ -15,7 +15,7 @@
       "php-http/discovery": true
     },
     "platform": {
-      "php": "8.3.0"
+      "php": "8.5.0"
     }
   }
 }
