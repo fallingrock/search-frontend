@@ -5,13 +5,18 @@
 
 <link rel='dns-prefetch' href='https://cdn.jsdelivr.net'>
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"
+        crossorigin='anonymous'></script>
 
-<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css'>
-<script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js'></script>
-<script src='https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js'></script>
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css'
+      crossorigin='anonymous'>
+<script src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js'
+        crossorigin='anonymous'></script>
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css'
+      crossorigin='anonymous'>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+<script src='https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js'
+        crossorigin='anonymous'></script>
 
 <link rel="stylesheet" href="style.css">
 
