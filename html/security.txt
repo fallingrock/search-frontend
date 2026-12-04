@@ -1,0 +1,4 @@
+Contact: mailto:david+security@midrange.com
+Expires: 2030-12-31T18:30:00.000Z
+Preferred-Languages: en
+Canonical: https://search.midrange.com/security.txt
