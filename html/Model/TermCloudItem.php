@@ -1,5 +1,6 @@
 <?php
 
+namespace Model;
 /**
  * Data transfer object representing a rendered term in the cloud,
  * maintaining global term boundaries statically to dynamically scale styles.

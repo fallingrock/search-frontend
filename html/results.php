@@ -1,5 +1,7 @@
 <?php
 
+use Model\ClickSource;
+
 require_once 'utility.php';
 
 if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {

@@ -1,5 +1,6 @@
 <?php
 
+namespace Model;
 /**
  * Enumerates the possible sources of a click event.
  *

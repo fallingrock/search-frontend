@@ -10,6 +10,11 @@
     "ext-intl": "*",
     "ext-gettext": "*"
   },
+  "autoload": {
+    "psr-4": {
+      "Model\\": "Model/"
+    }
+  },
   "config": {
     "allow-plugins": {
       "php-http/discovery": true

@@ -1,5 +1,7 @@
 <?php
 
+use Model\ClickSource;
+
 require_once 'utility.php';
 
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';

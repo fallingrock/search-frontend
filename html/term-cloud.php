@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use Model\TermCloudService;
+
 require_once 'utility.php';
-require_once 'TermCloudService.php';
-require_once 'TermCloudItem.php';
-require_once 'ClickSource.php';
 
 const TITLE = 'midrange.com Search Terms';
 const MIN_FONT_PX = 20;
@@ -82,8 +81,7 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
         placement: 'auto',
         delay: {'show': 500, 'hide': 100}
     };
-    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
-    [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl, tooltipProps));
+    $('*[data-bs-toggle="tooltip"]').tooltip(tooltipProps);
 </script>
 <div class='modal fade' id='helpButtonModal' tabindex='-1' aria-labelledby='helpButtonModalLabel'
      aria-hidden='true'>

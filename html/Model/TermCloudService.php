@@ -1,5 +1,7 @@
 <?php
 
+namespace Model;
+
 /**
  * Service responsible for loading, ranking, and organizing search terms.
  */
