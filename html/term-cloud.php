@@ -1,19 +1,20 @@
 <?php
 declare(strict_types=1);
 
+use Model\CountFile;
 use Model\TermCloudService;
 
 require_once 'utility.php';
 
 const TITLE = 'midrange.com Search Terms';
-const MIN_FONT_PX = 20;
+const MIN_FONT_PX = 10;
 const MAX_FONT_PX = 60;
 const CACHE_DURATION = 3600; // 1 hour
 
 $lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
 
 // Prepare view data
-$cloudTerms = TermCloudService::loadTerms();
+$cloudTerms = TermCloudService::loadTerms(CountFile::TERMS());
 
 $ts = gmdate('D, d M Y H:i:s', time() + CACHE_DURATION) . ' GMT';
 
@@ -25,9 +26,11 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
 <html lang="en">
 <head>
     <title><?= TITLE ?></title>
-    <?php include_once 'global-headers.php'; ?>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0370687112488491"
-            crossorigin="anonymous"></script>
+    <?php
+    include_once 'global-headers.php';
+
+    insertAdsense();
+    ?>
     <style>
         .term-cloud-word {
             word-break: break-word;
@@ -77,11 +80,13 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
 </footer>
 <!--suppress JSUnresolvedReference -->
 <script>
-    const tooltipProps = {
-        placement: 'auto',
-        delay: {'show': 500, 'hide': 100}
-    };
-    $('*[data-bs-toggle="tooltip"]').tooltip(tooltipProps);
+    $(function () {
+        const tooltipProps = {
+            placement: 'auto',
+            delay: {'show': 500, 'hide': 100}
+        };
+        $('*[data-bs-toggle="tooltip"]').tooltip(tooltipProps);
+    });
 </script>
 <div class='modal fade' id='helpButtonModal' tabindex='-1' aria-labelledby='helpButtonModalLabel'
      aria-hidden='true'>

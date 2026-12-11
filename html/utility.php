@@ -3,11 +3,13 @@
 require_once 'vendor/autoload.php';
 
 use Meilisearch\Client;
+use Meilisearch\Endpoints\Indexes;
 use PH7\JustHttp\StatusCode;
 
 const FIELD_SUBJECT = 'subject';
 const FIELD_BODY = 'body';
 const FIELD_URL = 'url';
+const FIELD_ID = 'id';
 const FIELD_AUTHOR = 'author';
 const FIELD_LISTNAME = 'listname';
 const FIELD_DATETIME = 'datetime';
@@ -50,6 +52,7 @@ const MAX_CLOUD_SEARCH_TERMS = 100;
 
 const LISTNAME_ALL = 'all';
 
+const ARCHIVE_BASE = 'https://archive.midrange.com/';
 
 /**
  * Retrieve boolean parameter value passed on get request
@@ -90,6 +93,10 @@ function getString(string $var_name) : string {
  */
 function condKeyword(bool $condition, string $keyword): string {
     return $condition ? $keyword : EMPTY_STRING;
+}
+
+function getListIndex(): Indexes {
+    return getMsClient()->index('lists');
 }
 
 /**
@@ -133,7 +140,7 @@ function loadEnvironment(): void {
 
     $alreadyRun = true;
 
-    $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
+    $dotenv = Dotenv\Dotenv::createImmutable($_SERVER['DOCUMENT_ROOT'] . '/..');
     try {
         $dotenv->load();
         $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
@@ -305,9 +312,9 @@ function fatalError(string $error): never {
 
 function getDateFormatter(): IntlDateFormatter {
     $locale = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'en-US';
-// e.g. "en-US,en;q=0.9,fr;q=0.8"
+    // e.g. "en-US,en;q=0.9,fr;q=0.8"
 
-// Grab the primary locale
+    // Grab the primary locale
     $primaryLocale = explode(',', $locale)[0]; // "en-US"
 
     return new IntlDateFormatter(
@@ -334,7 +341,7 @@ function getDateFormatter(): IntlDateFormatter {
 function getCommonSearchParms(): array {
     return [
             'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
-            'attributesToRetrieve' => [FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
+        'attributesToRetrieve' => [FIELD_ID, FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
             'attributesToCrop' => [FIELD_BODY],
             'cropLength' => 30,
             'cropMarker' => '&hellip;',
@@ -342,6 +349,17 @@ function getCommonSearchParms(): array {
             'highlightPostTag' => '</mark>',
             'showPerformanceDetails' => false,
     ];
+}
+
+function insertAdsense(): void {
+    $adsenseId = $_ENV['ADSENSE_ID'] ?? '';
+    if (strlen($adsenseId) > 0) {
+        ?>
+        <script async
+                src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= $_ENV['ADSENSE_ID'] ?>"
+                crossorigin="anonymous"></script>
+        <?php
+    }
 }
 
 /**

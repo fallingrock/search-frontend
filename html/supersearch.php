@@ -35,8 +35,6 @@ $allYears = range((int)idate('Y'), LAST_YEAR);
 $selectedLists = array_values(array_intersect($selectedLists, $allLists));
 $selectedYears = array_values(array_intersect($selectedYears, $allYears));
 
-$msClient = getMsClient();
-
 $listname = 'supersearch';
 
 if ($source->isLogged() && $page == 1) {
@@ -49,7 +47,7 @@ logSearch();
 
 $dateFormatter = getDateFormatter();
 
-$index = $msClient->index('lists');
+$index = getListIndex();
 
 function buildFilter(string $field, array $values): ?string {
     return $values ? $field . ' IN [' . implode(',', $values) . ']' : null;

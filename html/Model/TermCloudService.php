@@ -9,8 +9,8 @@ class TermCloudService {
     /**
      * @return TermCloudItem[]
      */
-    public static function loadTerms(): array {
-        $rawTerms = self::readJsonTerms();
+    public static function loadTerms(CountFile $countFile): array {
+        $rawTerms = self::readJsonTerms($countFile);
         if (empty($rawTerms)) {
             return [];
         }
@@ -22,24 +22,24 @@ class TermCloudService {
         }
 
         // 2. Sort alphabetically (case-insensitive, ignoring leading quotes/punctuation)
-        $normalize = static fn(string $s): string => ltrim(mb_strtolower($s), "\"'“”‘’ \t");
+        $normalize = static fn(string $s): string => trim($countFile->format($s), "\"'“”‘’ \t");
         uksort($rawTerms, static fn(string $a, string $b): int => strcmp($normalize($a), $normalize($b)));
 
         // 3. Transform into view models
         $items = [];
         foreach ($rawTerms as $term => $count) {
             if ($count > 1) {
-                $items[] = new TermCloudItem((string)$term, (int)$count);
+                $items[] = new TermCloudItem((string)$term, (int)$count, $countFile);
             }
         }
 
         return $items;
     }
 
-    private static function readJsonTerms(): array {
-        $raw = file_get_contents(SEARCH_TERM_COUNT);
+    private static function readJsonTerms(CountFile $countFile): array {
+        $raw = file_get_contents($countFile->file);
         if ($raw === false) {
-            fatalError('Failed to read search term count file: ' . SEARCH_TERM_COUNT);
+            fatalError("Failed to read search term count file: $countFile->file");
         }
 
         $terms = json_decode($raw, true);

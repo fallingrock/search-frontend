@@ -11,10 +11,12 @@ class TermCloudItem {
     private static int $range = 0;
     private readonly string $term;
     private readonly int $count;
+    private readonly CountFile $countFile;
 
-    public function __construct(string $term, int $count) {
+    public function __construct(string $term, int $count, CountFile $countFile) {
         $this->count = $count;
         $this->term = $term;
+        $this->countFile = $countFile;
 
         self::$minCount = min(self::$minCount, $this->count);
         self::$maxCount = max(self::$maxCount, $this->count);
@@ -22,19 +24,19 @@ class TermCloudItem {
     }
 
     public function getTerm(): string {
-        return htmlspecialchars($this->term);
+        return $this->countFile->format($this->term);
     }
 
     private function getFontSize(): float {
-        return round(self::scaleFontSize($this->count - 1), 1);
+        return round(self::scaleFontSize($this->count - self::$minCount + 1), 1);
     }
 
     private function getFontWeight(): int {
-        return self::scaleFontWeight($this->count - 1);
+        return self::scaleFontWeight($this->count - self::$minCount + 1);
     }
 
     private function getColor(): string {
-        return self::scaleColor($this->count - 1);
+        return self::scaleColor($this->count - self::$minCount + 1);
     }
 
     public function getStyle(): string {
@@ -42,19 +44,11 @@ class TermCloudItem {
     }
 
     public function getLink(): string {
-        $query = http_build_query([
-                                      PARM_LISTNAME => LISTNAME_ALL,
-                                      PARM_QUERY => $this->term,
-                                      PARM_SOURCE => ClickSource::CLOUD->value,
-                                  ]);
-
-        return "results.php?$query";
+        return $this->countFile->link($this->term);
     }
 
     public function getTooltip(): string {
-        $searchTerm = ngettext('search', 'searches', $this->count);
-
-        return "$this->count $searchTerm";
+        return "$this->count {$this->countFile->itemType()}";
     }
 
     /**
@@ -66,7 +60,6 @@ class TermCloudItem {
         }
 
         $weight = log($count) / log(self::$maxCount);
-//        $weight = sqrt($count) / sqrt(self::$maxCount);
         $size = MIN_FONT_PX + ((MAX_FONT_PX - MIN_FONT_PX) * $weight);
 
         return round($size, 1);

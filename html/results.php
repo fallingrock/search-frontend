@@ -44,8 +44,6 @@ $allLists = ($listname == LISTNAME_ALL);
 
 $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
-$msClient = getMsClient();
-
 if ($source->isLogged() && $page == 1) {
     foreach (extractTerms($query) as $term) {
         updateCount(SEARCH_TERM_COUNT, $term);
@@ -256,7 +254,7 @@ $dateFormatter = getDateFormatter();
 
     <?php
     # An index is where the documents are stored.
-    $index = $msClient->index('lists');
+    $index = getListIndex();
 
     $filter = implode(' AND ', array_filter([
             $allLists ? null : FIELD_LISTNAME . " = $listname",

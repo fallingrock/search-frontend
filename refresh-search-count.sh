@@ -8,4 +8,4 @@ fi
 cd $(dirname $0)
 
 scp ubuntu@search-direct.midrange.com:search/search-term-count.json .
-
+scp ubuntu@search-direct.midrange.com:search/link-count.json .
