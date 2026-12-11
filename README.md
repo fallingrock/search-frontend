@@ -1,8 +1,17 @@
-# Search Frontend
+# Midrange.com Archive Search Frontend
+
+This repository is being made public mainly for others to comment on and suggest improvements.
+
+I don't claim to have any expertise in PHP and/or Javascript, but what I put together seems to be working well.
+
+The code isn't very well documented, but I tried to make it as clear as possible.
+
+Disclaimer: I did resort to using AI (ChatGPT, Claude, & Gemini) for assistance.
 
 ## Debug Locally on MacOS
 
-1. Install *pie* if necessary: `brew install pie`
+1. Install [Homebrew](https://brew.sh) if necessary.
+2. Install *pie* if necessary: `brew install pie`
 2. Install *xdebug*: `pie install xdebug/xdebug`
 
 ## Status
