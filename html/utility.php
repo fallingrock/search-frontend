@@ -305,7 +305,7 @@ function fatalError(string $error): never {
     ?>
     <h1><?= StatusCode::INTERNAL_SERVER_ERROR ?> Internal Server Error</h1>
     <p>Something went wrong on our end. Please try again later.</p>
-    <p>If this continues, please contact david (at) midrange.com.</p>
+    <p>If this continues, please contact search-help (at) midrange.com.</p>
     <?php
     exit;
 }
