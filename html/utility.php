@@ -54,34 +54,19 @@ const LISTNAME_ALL = 'all';
 
 const ARCHIVE_BASE = 'https://archive.midrange.com/';
 
-/**
- * Retrieve boolean parameter value passed on get request
- *
- * @param string $var_name parameter name
- * @return bool true if parameter is set, false otherwise
- */
-function getBoolean(string $var_name) : bool {
-    return (bool)filter_input(INPUT_GET, $var_name, FILTER_VALIDATE_BOOLEAN);
-}
+const DEST_PATTERN = '/^[\\w\\d-]+\\/\\d{6}\\/msg\\d{5}\\.html$/';
 
 /**
- * Retrieve integer parameter value passed on get request
- *
- * @param string $var_name parameter name
- * @return int integer value of parameter, otherwise default if passed, 0 if not passed.
+ * Verify the destination is valid.
+ * Must be in the format of <pre>/<list>/<yyyymm>/msg<number>.html</pre>
+ * List names are only valid alphanumeric characters and dashes.
+ * @param string $dest destination path
+ * @return void
  */
-function getInteger(string $var_name, int $default = 0) : int {
-    return (int)filter_input(INPUT_GET, $var_name, FILTER_VALIDATE_INT) ?: $default;
-}
-
-/**
- * Retrieve string parameter value passed on get request
- *
- * @param string $var_name parameter name
- * @return string value of parameter
- */
-function getString(string $var_name) : string {
-    return (string)filter_input(INPUT_GET, $var_name, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+function validateDestination(string $dest): void {
+    if (!preg_match(DEST_PATTERN, $dest)) {
+        fatalError('Invalid destination');
+    }
 }
 
 /**
@@ -383,6 +368,7 @@ function encodeMetadata(array $metadata): string {
  * @param string $encoded The encoded metadata string.
  *
  * @return object The decoded metadata as a PHP object.
+ * @noinspection PhpUnused
  */
 function decodeMetadata(string $encoded): object {
     $json = base64_decode($encoded);

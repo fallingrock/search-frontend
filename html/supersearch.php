@@ -1,6 +1,7 @@
 <?php
 
 use Model\ClickSource;
+use Model\InputParms;
 
 require_once 'utility.php';
 
@@ -13,12 +14,13 @@ const HITS_PER_PAGE = 20;
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
-$query = (string)filter_input(INPUT_GET, PARM_QUERY);
-$selectedLists = filter_input(INPUT_GET, PARM_LISTS, FILTER_SANITIZE_FULL_SPECIAL_CHARS, FILTER_REQUIRE_ARRAY) ?: [];
-$selectedYears = filter_input(INPUT_GET, PARM_YEARS, FILTER_VALIDATE_INT, FILTER_REQUIRE_ARRAY) ?: [];
-$selectedYears = array_values(array_filter($selectedYears, fn($year) => is_int($year)));
-$page = (int)max(filter_input(INPUT_GET, PARM_PAGE, FILTER_VALIDATE_INT), 1);
-$source = ClickSource::tryFrom((string)filter_input(INPUT_GET, PARM_SOURCE, FILTER_SANITIZE_FULL_SPECIAL_CHARS)) ?? ClickSource::UNKNOWN;
+$inputParms = new InputParms(INPUT_GET);
+$query = $inputParms->getString(PARM_QUERY);
+$selectedLists = $inputParms->getStringArray(PARM_LISTS);
+$selectedYears = $inputParms->getIntArray(PARM_YEARS);
+$selectedYears = array_filter($selectedYears, fn($year) => is_int($year));
+$page = (int)max($inputParms->getInt(PARM_PAGE), 1);
+$source = ClickSource::tryFrom($inputParms->getString(PARM_SOURCE, ClickSource::UNKNOWN->value));
 
 require_once 'vendor/autoload.php';
 

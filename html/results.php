@@ -1,6 +1,7 @@
 <?php
 
 use Model\ClickSource;
+use Model\InputParms;
 
 require_once 'utility.php';
 
@@ -15,16 +16,17 @@ if (stripos($userAgent, "curl")) {
 
 define('SCRIPT_NAME',(string)$_SERVER['SCRIPT_NAME'] );
 
-$query = (string)filter_input(INPUT_GET, PARM_QUERY);
-$listname = getString(PARM_LISTNAME);
-$page = (int)max(getInteger(PARM_PAGE,1),1);
-$source = ClickSource::tryFrom(getString(PARM_SOURCE)) ?? ClickSource::UNKNOWN;
-$infiniteScroll = getBoolean(PARM_INFINITE_SCROLL);
-$dateLimit = getInteger(PARM_DATE_LIMIT, LAST_YEAR);
-$dateSort = getString(PARM_DATE_SORT);
+$inputParms = new InputParms(INPUT_GET);
+$query = $inputParms->getString(PARM_QUERY);
+$listname = $inputParms->getString(PARM_LISTNAME);
+$page = (int)max($inputParms->getInt(PARM_PAGE, 1), 1);
+$source = ClickSource::tryFrom($inputParms->getString(PARM_SOURCE)) ?? ClickSource::UNKNOWN;
+$infiniteScroll = $inputParms->getBoolean(PARM_INFINITE_SCROLL);
+$dateLimit = $inputParms->getInt(PARM_DATE_LIMIT, LAST_YEAR);
+$dateSort = $inputParms->getString(PARM_DATE_SORT);
 $dateSort = in_array($dateSort, [SORTED_ASC, SORTED_DESC], true) ? $dateSort : SORTED_DESC;
-$showAdvanced = getBoolean(PARM_SHOW_ADVANCED);
-$requireAll = getBoolean(PARM_REQUIRE_ALL);
+$showAdvanced = $inputParms->getBoolean(PARM_SHOW_ADVANCED);
+$requireAll = $inputParms->getBoolean(PARM_REQUIRE_ALL);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
