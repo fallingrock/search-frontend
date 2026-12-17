@@ -4,8 +4,6 @@ use Model\InputParms;
 
 require_once 'utility.php';
 
-const DEST_PATTERN = '/^[\\w\\d-]+\\/\\d{6}\\/msg\\d{5}\\.html$/';
-
 if (!isset($_GET[PARM_DEST])) {
     fatalError("Invalid parameters");
 }
