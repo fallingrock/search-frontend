@@ -2,6 +2,7 @@
 
 use Model\ClickSource;
 use Model\InputParms;
+use Security\AuthManager;
 
 require_once 'utility.php';
 
@@ -9,6 +10,10 @@ $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 if (stripos($userAgent, 'curl')) {
     fatalError("User agent $userAgent not allowd");
 }
+
+$authManager = new AuthManager();
+$authManager->checkAuthorization(true);
+// checkAuthorization(true);
 
 const HITS_PER_PAGE = 20;
 

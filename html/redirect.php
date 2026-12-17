@@ -1,6 +1,7 @@
 <?php
 
 use Model\InputParms;
+use Security\AuthManager;
 
 require_once 'utility.php';
 
@@ -9,6 +10,10 @@ if (!isset($_GET[PARM_DEST])) {
 }
 
 loadEnvironment();
+
+$authManager = new AuthManager();
+$authManager->checkAuthorization(true);
+// checkAuthorization(true);
 
 $baseurl = (string)$_ENV['BASE_URL'];
 
