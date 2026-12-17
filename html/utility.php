@@ -37,6 +37,7 @@ const PARM_DEST = 'dest';
 const PARM_METADATA = 'metadata';
 const PARM_SOURCE = 'src';
 const PARM_NO_COUNT = 'nocount';
+const PARM_AUTH_TEST = 'auth_test';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
@@ -55,6 +56,19 @@ const LISTNAME_ALL = 'all';
 const ARCHIVE_BASE = 'https://archive.midrange.com/';
 
 const DEST_PATTERN = '/^[\\w\\d-]+\\/\\d{6}\\/msg\\d{5}\\.html$/';
+
+const CAPTCHA_TTL = 'CAPTCHA_TTL';
+const AUTHORIZED_AT = 'authorized-at';
+const CAP_TOKEN = 'cap-token';
+const INTENDED_URL = 'intended-url';
+const ADMIN_EMAIL = 'search-help (at) midrange.com';
+const CAPTCHA_SITEKEY = 'CAPTCHA_SITEKEY';
+const CAPTCHA_SITEID = 'CAPTCHA_SITEID';
+const CAPTCHA_TEST_MODE = 'CAPTCHA_TEST_MODE';
+
+const CAPTCHA_URL = 'CAPTCHA_URL';
+const CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
+const CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
 
 /**
  * Verify the destination is valid.
@@ -112,18 +126,18 @@ function getMsClient() : Client {
 }
 
 /**
- * Load environment from .env filer
+ * Loads environment variables from a .env file if not already loaded.
  *
- * @return void
+ * @return void This method does not return a value.
  */
 function loadEnvironment(): void {
-    static $alreadyRun = false;
+    static $environmentLoaded = false;
 
-    if ($alreadyRun) {
+    if ($environmentLoaded) {
         return;
     }
 
-    $alreadyRun = true;
+    $environmentLoaded = true;
 
     $dotenv = Dotenv\Dotenv::createImmutable($_SERVER['DOCUMENT_ROOT'] . '/..');
     try {
@@ -290,7 +304,7 @@ function fatalError(string $error): never {
     ?>
     <h1><?= StatusCode::INTERNAL_SERVER_ERROR ?> Internal Server Error</h1>
     <p>Something went wrong on our end. Please try again later.</p>
-    <p>If this continues, please contact search-help (at) midrange.com.</p>
+    <p>If this continues, please contact <?= ADMIN_EMAIL ?>.</p>
     <?php
     exit;
 }

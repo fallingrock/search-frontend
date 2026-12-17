@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use Model\CountFile;
 use Model\TermCloudService;
+use Security\AuthManager;
 
 require_once 'utility.php';
 
@@ -10,6 +11,10 @@ const TITLE = 'midrange.com Search Links';
 const MIN_FONT_PX = 10;
 const MAX_FONT_PX = 60;
 const CACHE_DURATION = 3600; // 1 hour
+
+$authManager = new AuthManager();
+$authManager->checkAuthorization(true);
+// checkAuthorization(true);
 
 $lastUpdated = date("Y-m-d H:i:s", filemtime(SEARCH_TERM_COUNT));
 

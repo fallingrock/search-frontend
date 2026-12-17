@@ -2,12 +2,17 @@
 
 use Model\ClickSource;
 use Model\InputParms;
+use Security\AuthManager;
 
 require_once 'utility.php';
 
 if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
     fatalError("Invalid parameters");
 }
+
+$authManager = new AuthManager();
+$authManager->checkAuthorization(true);
+// checkAuthorization(true);
 
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 if (stripos($userAgent, "curl")) {
@@ -255,7 +260,7 @@ $dateFormatter = getDateFormatter();
     <h1>Search Results</h1>
 
     <?php
-    # An index is where the documents are stored.
+
     $index = getListIndex();
 
     $filter = implode(' AND ', array_filter([
@@ -276,15 +281,17 @@ $dateFormatter = getDateFormatter();
     $currentPage = (int)$search_results->getPage();
     $encodedQuery = htmlspecialchars($query);
 
-    $urlParms = [
-            PARM_QUERY => $query, //encodedQuery,
-            PARM_LISTNAME => $listname,
-            PARM_SOURCE => ClickSource::PAGER->value,
-            PARM_SHOW_ADVANCED => $showAdvanced,
-            PARM_DATE_LIMIT => $dateLimit,
-            PARM_DATE_SORT => $dateSort,
-            PARM_REQUIRE_ALL => $requireAll,
-    ];
+    // replicate all the existing parameters, adding or replacing the ones we need
+    $urlParms = $_GET;
+    $urlParms[PARM_QUERY] = $query; //encodedQuery
+    $urlParms[PARM_LISTNAME] = $listname;
+    $urlParms[PARM_SOURCE] = ClickSource::PAGER->value;
+    $urlParms[PARM_SHOW_ADVANCED] = $showAdvanced;
+    $urlParms[PARM_DATE_LIMIT] = $dateLimit;
+    $urlParms[PARM_DATE_SORT] = $dateSort;
+    $urlParms[PARM_REQUIRE_ALL] = $requireAll;
+    unset($urlParms[PARM_PAGE]);
+    unset($urlParms[PARM_NO_COUNT]);
 
     if (!$source->isLogged()) {
         $urlParms[PARM_NO_COUNT] = true;
