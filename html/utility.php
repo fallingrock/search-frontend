@@ -57,8 +57,8 @@ const ARCHIVE_BASE = 'https://archive.midrange.com/';
 
 const DEST_PATTERN = '/^[\\w\\d-]+\\/\\d{6}\\/msg\\d{5}\\.html$/';
 
-const CAPTCHA_TTL = 'CAPTCHA_TTL';
-const AUTHORIZED_AT = 'authorized-at';
+const AUTH_LIFETIME = 'AUTH_LIFETIME';
+const AUTHORIZED = 'authorized';
 const CAP_TOKEN = 'cap-token';
 const INTENDED_URL = 'intended-url';
 const ADMIN_EMAIL = 'search-help (at) midrange.com';
@@ -69,6 +69,41 @@ const CAPTCHA_TEST_MODE = 'CAPTCHA_TEST_MODE';
 const CAPTCHA_URL = 'CAPTCHA_URL';
 const CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
 const CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
+
+startSession();
+
+function startSession(): void {
+    loadEnvironment();
+
+    $lifetime = getAuthLifetime();
+
+    // 1. Set server-side garbage collection lifetime
+    ini_set('session.gc_maxlifetime', $lifetime);
+    ini_set('session.save_path', __DIR__ . '/../sessions');
+
+    // 2. Start the session
+    session_start();
+
+    // 3. Manually refresh the browser cookie's expiration time
+    $sessionName = session_name();
+    $sessionID = session_id();
+    $cookieOpts = [
+        'expires' => time() + $lifetime,
+        'path' => '/',
+        'secure' => isset($_SERVER['HTTPS']),
+        'httponly' => true,    // Recommended: prevent JS access
+        'samesite' => 'Lax'    // Recommended: CSRF protection
+    ];
+    $result = setcookie($sessionName, $sessionID, $cookieOpts);
+
+    if (!$result) {
+        error_log('Failed to set cookie');
+    }
+}
+
+function getAuthLifetime(): int {
+    return intval($_ENV[AUTH_LIFETIME] ?? 86400);
+}
 
 /**
  * Verify the destination is valid.

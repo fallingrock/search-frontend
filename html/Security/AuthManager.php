@@ -9,14 +9,11 @@ require_once __DIR__ . '/../utility.php';
  */
 readonly class AuthManager {
 
-    public int $ttl;
-
     /**
      * Initializes the authentication manager.
      */
     public function __construct() {
         loadEnvironment();
-        $this->ttl = intval($_ENV[CAPTCHA_TTL]);
     }
 
     /**
@@ -50,8 +47,8 @@ readonly class AuthManager {
      *
      * @return void
      */
-    public function checkAuthorization(bool $renew = false): void {
-        if ($this->isAuthModeEnabled() && !$this->isAuthorized($renew)) {
+    public function checkAuthorization(): void {
+        if ($this->isAuthModeEnabled() && !$this->isAuthorized()) {
             $_SESSION[INTENDED_URL] = $_SERVER['REQUEST_URI'];
 
             header('Location: /captcha.php');
@@ -68,23 +65,10 @@ readonly class AuthManager {
      *
      * @return bool
      */
-    public function isAuthorized(bool $renew = false): bool {
-        $this->startSession();
+    public function isAuthorized(): bool {
+        $authorized = $_SESSION[AUTHORIZED] ?? false;
 
-        $authorizedAt = $_SESSION[AUTHORIZED_AT] ?? false;
-
-        if ($authorizedAt !== false &&
-            $authorizedAt < time() - (int)$this->ttl) {
-
-            $this->deauthorize();
-            $authorizedAt = false;
-        }
-
-        if ($authorizedAt && $renew) {
-            $this->authorize();
-        }
-
-        return (bool)$authorizedAt;
+        return (bool)$authorized;
     }
 
     /**
@@ -93,9 +77,7 @@ readonly class AuthManager {
      * @return void
      */
     public function deauthorize(): void {
-        $this->startSession();
-
-        unset($_SESSION[AUTHORIZED_AT]);
+        unset($_SESSION[AUTHORIZED]);
     }
 
     /**
@@ -104,19 +86,6 @@ readonly class AuthManager {
      * @return void
      */
     public function authorize(): void {
-        $this->startSession();
-
-        $_SESSION[AUTHORIZED_AT] = time();
-    }
-
-    /**
-     * Starts the session if it has not already been started.
-     *
-     * @return void
-     */
-    private function startSession(): void {
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
+        $_SESSION[AUTHORIZED] = true;
     }
 }

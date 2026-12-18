@@ -16,6 +16,8 @@ $captcha = new Captcha();
 
 $token = $_POST[CAP_TOKEN] ?? $_GET[CAP_TOKEN] ?? $_COOKIE[CAP_TOKEN] ?? '';
 
+$sessionId = session_id();
+
 if (!$authorized && $token !== '') {
     $siteKey = $captcha->siteKey;
 
@@ -39,6 +41,8 @@ if (!$authorized && $token !== '') {
         exit();
     }
 }
+
+error_log("Captcha verification failed: $sessionId");
 ?>
 <!DOCTYPE html>
 <html lang='en'>
@@ -54,7 +58,7 @@ if (!$authorized && $token !== '') {
             properly.</p>
     </noscript>
     <p>If you think this is an error, please contact <?= ADMIN_EMAIL ?></p>
-    <p>Please reference this id: <?= session_id() ?>.</p>
+    <p>Please reference this id: <?= $sessionId ?>.</p>
 </div>
 </body>
 </html>
