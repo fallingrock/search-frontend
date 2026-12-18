@@ -119,5 +119,6 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
         </div>
     </div>
 </div>
+<?php include_once 'global-footer.php' ?>
 </body>
 </html>

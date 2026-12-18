@@ -377,5 +377,6 @@ $returnUrl = $baseurl . condKeyword(!$allLists, "/$listname");
         });
     });
 </script>
+<?php include_once 'global-footer.php' ?>
 </body>
 </html>
