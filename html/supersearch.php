@@ -287,5 +287,6 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
         });
     });
 </script>
+<?php include_once 'global-footer.php' ?>
 </body>
 </html>
