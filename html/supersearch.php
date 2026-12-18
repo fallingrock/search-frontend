@@ -88,10 +88,6 @@ $urlParms = [
         PARM_SOURCE => ClickSource::PAGER->value,
 ];
 
-if (!$source->isLogged()) {
-    $urlParms[PARM_NO_COUNT] = true;
-}
-
 $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_query($urlParms));
 
 // size the facet boxes to fit the single longest label across both lists and years, so both boxes share one width

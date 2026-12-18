@@ -223,13 +223,6 @@ $dateFormatter = getDateFormatter();
                             // start back at page 1
                             url.searchParams.set('<?= PARM_PAGE ?>', '1');
                             url.searchParams.set('<?= PARM_SOURCE ?>', '<?= ClickSource::INFSCROLL->value ?>');
-                            <?php
-                            if (!$source->isLogged()) {
-                            ?>
-                            url.searchParams.set('<?= PARM_NO_COUNT ?>', '1');
-                            <?php
-                            }
-                            ?>
 
                             window.location.href = url.href;
                         });

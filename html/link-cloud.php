@@ -68,7 +68,7 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
         </p>
     </div>
 </header>
-<div class="container">
+<main class="container">
     <div class="d-flex flex-wrap align-items-baseline gap-3 p-4 border rounded bg-body-tertiary">
         <?php foreach ($cloudTerms as $item): ?>
             <a class="term-cloud-word link-underline link-underline-opacity-0 link-underline-opacity-75-hover border border-info"
@@ -78,7 +78,7 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
                data-bs-toggle='tooltip'><?= $item->getTerm() ?></a>
         <?php endforeach; ?>
     </div>
-</div>
+</main>
 <footer class="container mt-3">
     <p class="text-secondary">Last updated: <?= $lastUpdated ?></p>
 </footer>
@@ -113,8 +113,6 @@ header("Cache-Control: max-age=" . CACHE_DURATION . ", public");
         </div>
     </div>
 </div>
-<?php
-include_once 'global-footer.php';
-?>
+<?php include_once 'global-footer.php' ?>
 </body>
 </html>

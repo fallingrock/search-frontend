@@ -30,10 +30,7 @@ readonly class AuthManager {
         }
 
         // temporary test for Alibaba IP range
-        $ipAddr = $_SERVER['REMOTE_ADDR'];
-        $ipValue = ip2long($ipAddr);
-        if ($ipValue >= ip2long('47.74.0.0') && $ipValue <= ip2long('47.87.255.255')) {
-            error_log("IP $ipAddr belongs to Alibaba");
+        if ($this->forceCaptcha($_SERVER['REMOTE_ADDR'])) {
             return true;
         }
 
@@ -43,6 +40,11 @@ readonly class AuthManager {
             $_ENV[CAPTCHA_TEST_MODE],
             $_SESSION[PARM_AUTH_TEST]
         );
+    }
+
+    private function forceCaptcha(string $ipAddr): bool {
+        $ipValue = ip2long($ipAddr);
+        return $ipValue >= ip2long('47.74.0.0') && $ipValue <= ip2long('47.87.255.255');
     }
 
     /**

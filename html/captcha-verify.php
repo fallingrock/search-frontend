@@ -2,6 +2,7 @@
 
 // This page should only be loaded if the user has not already been authorized.
 
+use PH7\JustHttp\StatusCode;
 use Security\AuthManager;
 use Security\Captcha;
 
@@ -43,6 +44,7 @@ if (!$authorized && $token !== '') {
 }
 
 error_log("Captcha verification failed: $sessionId");
+http_response_code(StatusCode::FORBIDDEN);
 ?>
 <!DOCTYPE html>
 <html lang='en'>
