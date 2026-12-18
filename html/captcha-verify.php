@@ -45,6 +45,8 @@ if (!$authorized && $token !== '') {
 
 error_log("Captcha verification failed: $sessionId");
 http_response_code(StatusCode::FORBIDDEN);
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
 ?>
 <!DOCTYPE html>
 <html lang='en'>

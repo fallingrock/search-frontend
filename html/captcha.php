@@ -1,5 +1,6 @@
 <?php
 
+use PH7\JustHttp\StatusCode;
 use Security\AuthManager;
 use Security\Captcha;
 
@@ -11,6 +12,10 @@ $siteId = $_ENV[CAPTCHA_SITEID];
 
 $authManager = new AuthManager();
 $captcha = new Captcha();
+
+http_response_code(StatusCode::FORBIDDEN);
+header('Cache-Control: no-cache, no-store, must-revalidate');
+header('Pragma: no-cache');
 ?>
 <!DOCTYPE html>
 <html lang="en">
