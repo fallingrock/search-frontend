@@ -12,8 +12,7 @@ if (stripos($userAgent, 'curl')) {
 }
 
 $authManager = new AuthManager();
-$authManager->checkAuthorization(true);
-// checkAuthorization(true);
+$authManager->checkAuthorization();
 
 const HITS_PER_PAGE = 20;
 

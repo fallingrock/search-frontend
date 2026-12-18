@@ -22,7 +22,7 @@ $captcha = new Captcha();
 <div class="text-center">
     <h1>Verifying you are human</h1>
     <p>Due to apparent bot scraping, we have to verify you are human.</p>
-    <p>This verification should happen (at most) every <?= $authManager->ttl / (60 * 60) ?> hours.</p>
+    <p>This verification should happen (at most) every <?= getAuthLifetime() / (60 * 60) ?> hours.</p>
     <p>If you think this is an error, please contact <?= ADMIN_EMAIL ?>.</p>
     <noscript>
         <p class='text-bg-warning'>JavaScript is disabled in your browser. Please enable it to use this site

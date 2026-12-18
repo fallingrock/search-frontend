@@ -11,8 +11,7 @@ if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
 }
 
 $authManager = new AuthManager();
-$authManager->checkAuthorization(true);
-// checkAuthorization(true);
+$authManager->checkAuthorization();
 
 $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
 if (stripos($userAgent, "curl")) {

@@ -21,7 +21,7 @@ readonly class Captcha {
         $this->siteId = $_ENV[CAPTCHA_SITEID];
     }
 
-    public function getVerifyUrl() {
+    public function getVerifyUrl(): string {
         return "$this->url/$this->siteId/siteverify";
     }
 }
