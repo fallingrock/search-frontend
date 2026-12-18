@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
 
 <link rel='dns-prefetch' href='https://cdn.jsdelivr.net'>
+<link rel='preconnect' href='https://cdn.jsdelivr.net'>
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"
         crossorigin='anonymous'></script>
