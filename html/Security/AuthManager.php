@@ -25,8 +25,10 @@ readonly class AuthManager {
      * @return bool
      */
     public function isAuthModeEnabled(): bool {
-        if (isset($_GET[PARM_AUTH_TEST])) {
-            $_SESSION[PARM_AUTH_TEST] = true;
+        loadEnvironment();
+
+        if (isset($_ENV[CAPTCHA_ENABLED])) {
+            return true;
         }
 
         // temporary test for Alibaba IP range
@@ -34,12 +36,11 @@ readonly class AuthManager {
             return true;
         }
 
-        loadEnvironment();
+        if (isset($_GET[PARM_CAPTCHA_TEST])) {
+            $_SESSION[PARM_CAPTCHA_TEST] = true;
+        }
 
-        return isset(
-            $_ENV[CAPTCHA_TEST_MODE],
-            $_SESSION[PARM_AUTH_TEST]
-        );
+        return isset($_SESSION[PARM_CAPTCHA_TEST]);
     }
 
     private function forceCaptcha(string $ipAddr): bool {

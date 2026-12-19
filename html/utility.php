@@ -37,7 +37,7 @@ const PARM_DEST = 'dest';
 const PARM_METADATA = 'metadata';
 const PARM_SOURCE = 'src';
 const PARM_NO_COUNT = 'nocount';
-const PARM_AUTH_TEST = 'auth_test';
+const PARM_CAPTCHA_TEST = 'auth_test';
 
 const MAX_LINKS_ON_PAGER = 10;
 const LAST_YEAR = 1997;
@@ -62,10 +62,10 @@ const AUTHORIZED = 'authorized';
 const CAP_TOKEN = 'cap-token';
 const INTENDED_URL = 'intended-url';
 const ADMIN_EMAIL = 'search-help (at) midrange.com';
+
+const CAPTCHA_ENABLED = 'CAPTCHA_ENABLED';
 const CAPTCHA_SITEKEY = 'CAPTCHA_SITEKEY';
 const CAPTCHA_SITEID = 'CAPTCHA_SITEID';
-const CAPTCHA_TEST_MODE = 'CAPTCHA_TEST_MODE';
-
 const CAPTCHA_URL = 'CAPTCHA_URL';
 const CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
 const CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
