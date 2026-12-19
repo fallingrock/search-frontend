@@ -22,6 +22,7 @@ enum ClickSource: string {
     case LIST_INDEX = 'list-index';
     case SEARCH_ALL = 'search-all';
     case SUPER_SEARCH = 'super-search';
+    case SEARCH = 'search';
     case UNKNOWN = 'unknown';
 
     private const array EXCLUDED_FROM_LOGGING = [self::PAGER, self::INFSCROLL];
