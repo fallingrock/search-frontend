@@ -42,5 +42,6 @@ header('Pragma: no-cache');
 </form>
 <script src='<?= $captcha->widgetUrl ?>' crossorigin='anonymous'></script>
 <script src='<?= $captcha->floatingUrl ?>' crossorigin='anonymous'></script>
+<?php require_once 'global-footer.php' ?>
 </body>
 </html>

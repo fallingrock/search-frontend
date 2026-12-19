@@ -1,5 +1,6 @@
 <?php
 
+use Model\ClickSource;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -30,5 +31,7 @@ validateDestination($target);
 // log search click
 updateCount(LINK_COUNT, $target);
 
-header("Location: $baseurl/$target");
+$dest = "$baseurl/$target?" . http_build_query([PARM_SOURCE => ClickSource::SEARCH->value]);
+
+header("Location: $dest");
 exit;
