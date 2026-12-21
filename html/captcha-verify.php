@@ -1,7 +1,5 @@
 <?php
 
-// This page should only be loaded if the user has not already been authorized.
-
 use PH7\JustHttp\StatusCode;
 use Security\AuthManager;
 use Security\Captcha;
@@ -14,8 +12,6 @@ $authorized = $authManager->isAuthorized();
 $captcha = new Captcha();
 
 $token = $_POST[CAP_TOKEN] ?? $_GET[CAP_TOKEN] ?? $_COOKIE[CAP_TOKEN] ?? '';
-
-$sessionId = session_id();
 
 if (!$authorized && $token !== '') {
     $siteKey = $captcha->siteKey;
@@ -41,6 +37,8 @@ if (!$authorized && $token !== '') {
     }
 }
 
+$sessionId = session_id();
+
 error_log("Captcha verification failed: $sessionId");
 http_response_code(StatusCode::FORBIDDEN);
 header('Cache-Control: no-cache, no-store, must-revalidate');
@@ -54,7 +52,7 @@ header('Pragma: no-cache');
 </head>
 <body>
 <div class='text-center'>
-    <h1>Captcha test failed!</h1>
+    <h1 class='text-bg-danger'>Captcha test failed!</h1>
     <noscript>
         <p class='text-bg-warning'>JavaScript is disabled in your browser. Please enable it to use this site
             properly.</p>
