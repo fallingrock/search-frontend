@@ -1,6 +1,7 @@
 <?php
 
 use Model\ClickSource;
+use Model\Config;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -10,13 +11,12 @@ if (!isset($_GET[PARM_DEST])) {
     fatalError("Invalid parameters");
 }
 
-loadEnvironment();
+$config = Config::load();
 
 $authManager = new AuthManager();
 $authManager->checkAuthorization(true);
-// checkAuthorization(true);
 
-$baseurl = (string)$_ENV['BASE_URL'];
+$baseurl = $config->getString('BASE_URL');
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 

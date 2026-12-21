@@ -51,10 +51,10 @@ abstract class CountFile {
             protected function __construct(string $file) {
                 parent::__construct($file);
 
-                loadEnvironment();
-                $_ENV['MEILISEARCH_KEY'] = $_ENV['ADMIN_KEY'];
+                $config = Config::load();
+//                $_ENV['MEILISEARCH_KEY'] = $config->getString('ADMIN_KEY');
 
-                $this->index = getListIndex();
+                $this->index = getListIndex($config->getString('ADMIN_KEY'));
             }
 
             public function format(string $data): string {
@@ -63,8 +63,7 @@ abstract class CountFile {
                 $docId = str_replace("msg", "", $docId);
 
                 $doc = $this->index->getDocument($docId);
-                $subject = $doc[FIELD_SUBJECT]; // preg_replace("/(re|aw):\s?/i", "", $doc[FIELD_SUBJECT]);
-                return $subject;
+                return $doc[FIELD_SUBJECT];
             }
 
             public function itemType(): string {

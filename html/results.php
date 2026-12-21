@@ -1,6 +1,7 @@
 <?php
 
 use Model\ClickSource;
+use Model\Config;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -37,14 +38,14 @@ $hitsPerPage = $infiniteScroll ? 40 : 20;
 
 require_once 'vendor/autoload.php';
 
-loadEnvironment();
+$config = Config::load();
 
 // make sure the listname is valid
-if (!in_array($listname, explode(',', $_ENV['VALID_LISTS']))) {
+if (!in_array($listname, $config->getArray('VALID_LISTS'))) {
     fatalError("Invalid listname: $listname");
 }
 
-$baseurl = (string)$_ENV['BASE_URL'];
+$baseurl = $config->getString('BASE_URL');
 
 $allLists = ($listname == LISTNAME_ALL);
 

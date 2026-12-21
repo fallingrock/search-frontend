@@ -1,6 +1,7 @@
 <?php
 
 use Model\ClickSource;
+use Model\Config;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -28,12 +29,12 @@ $source = ClickSource::tryFrom($inputParms->getString(PARM_SOURCE, ClickSource::
 
 require_once 'vendor/autoload.php';
 
-loadEnvironment();
+$config = Config::load();
 
-$baseurl = (string)$_ENV['BASE_URL'];
+$baseurl = $config->getString('BASE_URL');
 
 // facet options come from the configured list of valid lists (minus the "all" pseudo-list) and a fixed year range
-$allLists = array_values(array_diff(explode(",", (string)$_ENV['VALID_LISTS']), [LISTNAME_ALL]));
+$allLists = array_values(array_diff($config->getArray('VALID_LISTS'), [LISTNAME_ALL]));
 sort($allLists);
 $allYears = range((int)idate('Y'), LAST_YEAR);
 

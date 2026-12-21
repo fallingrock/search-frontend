@@ -4,6 +4,7 @@ require_once 'vendor/autoload.php';
 
 use Meilisearch\Client;
 use Meilisearch\Endpoints\Indexes;
+use Model\Config;
 use PH7\JustHttp\StatusCode;
 
 const FIELD_SUBJECT = 'subject';
@@ -76,8 +77,6 @@ const USER_MESSAGE_TEXT = 'USER_MESSAGE_TEXT';
 startSession();
 
 function startSession(): void {
-    loadEnvironment();
-
     $lifetime = getAuthLifetime();
 
     // 1. Set server-side garbage collection lifetime
@@ -104,8 +103,14 @@ function startSession(): void {
     }
 }
 
+/**
+ * Retrieve the authentication lifetime from the configuration.
+ *
+ * @return int The authentication lifetime in seconds.
+ */
 function getAuthLifetime(): int {
-    return intval($_ENV[AUTH_LIFETIME] ?? 86400);
+    $config = Config::load();
+    return $config->getInt(AUTH_LIFETIME) ?? 86400;
 }
 
 /**
@@ -132,21 +137,30 @@ function condKeyword(bool $condition, string $keyword): string {
     return $condition ? $keyword : EMPTY_STRING;
 }
 
-function getListIndex(): Indexes {
-    return getMsClient()->index('lists');
+/**
+ * Returns the Meilisearch index for lists.
+ *
+ * @param string $key optional api key to use instead of the one configured
+ *
+ * @return Indexes
+ */
+function getListIndex(string $key = ''): Indexes {
+    return getMsClient($key)->index('lists');
 }
 
 /**
- * Retrieve Meilisearch client, set headers to return metadata and make sure connection is goood
+ * Retrieve Meilisearch client, set headers to return metadata and make sure connection is good
+ *
+ * @param string $key optional api key to use instead of the one configured
  *
  * @return Client
  */
-function getMsClient() : Client {
+function getMsClient(string $key = ''): Client {
 
-    loadEnvironment();
+    $config = Config::load();
 
-    $meilisearch_key = (string)$_ENV['MEILISEARCH_KEY'];
-    $meilisearch_url = (string)$_ENV['MEILISEARCH_URL'];
+    $meilisearch_key = $key ?: $config->getString('MEILISEARCH_KEY');
+    $meilisearch_url = $config->getString('MEILISEARCH_URL');
 
     $httpHeaders = ['Meili-Include-Metadata' => 'true'];
 
@@ -161,29 +175,6 @@ function getMsClient() : Client {
     }
 
     return $msClient;
-}
-
-/**
- * Loads environment variables from a .env file if not already loaded.
- *
- * @return void This method does not return a value.
- */
-function loadEnvironment(): void {
-    static $environmentLoaded = false;
-
-    if ($environmentLoaded) {
-        return;
-    }
-
-    $environmentLoaded = true;
-
-    $dotenv = Dotenv\Dotenv::createImmutable($_SERVER['DOCUMENT_ROOT'] . '/..');
-    try {
-        $dotenv->load();
-        $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
-    } catch (Exception $e) {
-        fatalError("Error loading environment variables: {$e->getMessage()}");
-    }
 }
 
 /**
@@ -389,11 +380,12 @@ function getCommonSearchParms(): array {
 }
 
 function insertAdsense(): void {
-    $adsenseId = $_ENV['ADSENSE_ID'] ?? '';
+    $config = Config::load();
+    $adsenseId = $config->getString('ADSENSE_ID');
     if (strlen($adsenseId) > 0) {
         ?>
         <script async
-                src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= $_ENV['ADSENSE_ID'] ?>"
+                src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?= $adsenseId ?>"
                 crossorigin="anonymous"></script>
         <?php
     }

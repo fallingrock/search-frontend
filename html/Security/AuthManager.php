@@ -2,6 +2,8 @@
 
 namespace Security;
 
+use Model\Config;
+
 require_once __DIR__ . '/../utility.php';
 
 /**
@@ -13,7 +15,7 @@ readonly class AuthManager {
      * Initializes the authentication manager.
      */
     public function __construct() {
-        loadEnvironment();
+
     }
 
     /**
@@ -25,14 +27,9 @@ readonly class AuthManager {
      * @return bool
      */
     public function isAuthModeEnabled(): bool {
-        loadEnvironment();
-
-        if (isset($_ENV[CAPTCHA_ENABLED])) {
-            return true;
-        }
-
-        // temporary test for Alibaba IP range
-        if ($this->forceCaptcha($_SERVER['REMOTE_ADDR'])) {
+        $env = Config::load();
+        // if captcha is fully enabled, exit early and return true
+        if ($env->getBool(CAPTCHA_ENABLED)) {
             return true;
         }
 
@@ -43,18 +40,11 @@ readonly class AuthManager {
         return isset($_SESSION[PARM_CAPTCHA_TEST]);
     }
 
-    private function forceCaptcha(string $ipAddr): bool {
-        $ipValue = ip2long($ipAddr);
-        return $ipValue >= ip2long('47.74.0.0') && $ipValue <= ip2long('47.87.255.255');
-    }
-
     /**
      * Checks whether the user is authorized to access the resource.
      *
      * Redirects the user to the CAPTCHA page if authorization
      * is required but has not been established.
-     *
-     * @param bool $renew Whether to renew the authorization session.
      *
      * @return void
      */
@@ -70,10 +60,6 @@ readonly class AuthManager {
     /**
      * Checks whether the user is currently authorized.
      *
-     * Expired authorization is automatically removed.
-     *
-     * @param bool $renew Whether to renew an existing authorization.
-     *
      * @return bool
      */
     public function isAuthorized(): bool {
@@ -86,6 +72,7 @@ readonly class AuthManager {
      * Removes authorization data from the session.
      *
      * @return void
+     * @noinspection PhpUnused
      */
     public function deauthorize(): void {
         unset($_SESSION[AUTHORIZED]);

@@ -1,13 +1,16 @@
 <?php
+
+use Model\Config;
+
 require_once 'utility.php';
 
 const COOKIE_NAME_PREFIX = 'user_message_displayed-';
 
-loadEnvironment();
+$config = Config::load();
 
-$cookieId = $_ENV[USER_MESSAGE_COOKIE_ID] ?? '';
+$cookieId = $config->getString(USER_MESSAGE_COOKIE_ID);
 $cookieName = COOKIE_NAME_PREFIX . $cookieId;
-$userMessage = $_ENV[USER_MESSAGE_TEXT] ?? '';
+$userMessage = $config->getString(USER_MESSAGE_TEXT);
 
 if ($cookieId === '' || $userMessage === '' || isset($_COOKIE[$cookieName])): ?>
     <!-- User message displayed cookie already exists. -->

@@ -8,8 +8,6 @@ use Security\Captcha;
 
 require_once 'utility.php';
 
-loadEnvironment();
-
 $authManager = new AuthManager();
 $authorized = $authManager->isAuthorized();
 
