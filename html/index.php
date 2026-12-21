@@ -1,12 +1,14 @@
 <?php
+
+use Model\Config;
+
 require_once 'utility.php';
 
 require_once 'vendor/autoload.php';
 
-loadEnvironment();
+$config = Config::load();
 
-$baseurl = (string)$_ENV['BASE_URL'];
+$baseurl = $config->getString('BASE_URL');
 
 header("Location: $baseurl");
 exit;
-
