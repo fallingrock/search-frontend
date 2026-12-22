@@ -85,7 +85,7 @@ final class Config {
      * @noinspection PhpUnused
      */
     public function getBool(string $key): bool {
-        return boolval($this->env[$key] ?? false);
+        return filter_var($this->env[$key], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? false;
     }
 
     /**
