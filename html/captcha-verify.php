@@ -40,7 +40,7 @@ if (!$authorized && $token !== '') {
 $sessionId = session_id();
 
 error_log("Captcha verification failed: $sessionId");
-http_response_code(StatusCode::FORBIDDEN);
+http_response_code(StatusCode::BAD_REQUEST);
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 ?>
