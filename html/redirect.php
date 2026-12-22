@@ -14,7 +14,7 @@ if (!isset($_GET[PARM_DEST])) {
 $config = Config::load();
 
 $authManager = new AuthManager();
-$authManager->checkAuthorization(true);
+$authManager->checkAuthorization();
 
 $baseurl = $config->getString('BASE_URL');
 
