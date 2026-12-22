@@ -18,7 +18,33 @@ Disclaimer: I did resort to using AI (ChatGPT, Claude, & Gemini) for assistance.
 
 1. Install [Homebrew](https://brew.sh) if necessary.
 2. Install *pie* if necessary: `brew install pie`
-2. Install *xdebug*: `pie install xdebug/xdebug`
+3. Install *xdebug*: `pie install xdebug/xdebug`
+
+## Install cap-gate
+
+1. Check out the php cliernt from github:
+
+```shell
+git clone --filter=blob:none --no-checkout https://github.com/fallingrock/cap.git
+cd cap
+git sparse-checkout set gate/clients/php
+git checkout
+```
+
+2. Add the following to composer.json:
+
+```json
+  "repositories": [
+  {
+    "type": "path",
+    "url": "../../cap/gate/clients/php"
+  }
+],
+"require": {
+  "cap/gate": "@dev",
+```
+
+3. Run `composer update`.
 
 ## Status
 
