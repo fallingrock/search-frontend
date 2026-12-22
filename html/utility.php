@@ -71,6 +71,8 @@ const CAPTCHA_URL = 'CAPTCHA_URL';
 const CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
 const CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
 
+const CAPTCHA_USE_GATE = 'CAPTCHA_USE_GATE';
+
 const USER_MESSAGE_COOKIE_ID = 'USER_MESSAGE_COOKIE_ID';
 const USER_MESSAGE_TEXT = 'USER_MESSAGE_TEXT';
 
@@ -210,7 +212,7 @@ function renderSearchResult(array $hit, bool $allLists, array $metadata = []): v
 
     $urlParms = http_build_query([
             PARM_DEST => $post_url,
-            PARM_METADATA => encodeMetadata($metadata),
+//            PARM_METADATA => encodeMetadata($metadata),
     ]);
 
     ?>

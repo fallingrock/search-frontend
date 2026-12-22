@@ -50,10 +50,21 @@ readonly class AuthManager {
      * @return void
      */
     public function checkAuthorization(): void {
-        $options = [
-        ];
+        $config = Config::load();
 
-        Gate::protect($options);
+        if ($config->getBool(CAPTCHA_USE_GATE)) {
+            $options = [
+            ];
+
+            Gate::protect($options);
+        } else {
+            if ($this->isAuthModeEnabled() && !$this->isAuthorized()) {
+                $_SESSION[INTENDED_URL] = $_SERVER['REQUEST_URI'];
+
+                header('Location: /captcha.php');
+                exit();
+            }
+        }
 
     }
 
