@@ -2,6 +2,7 @@
 
 namespace Security;
 
+use Cap\Gate\Gate;
 use Model\Config;
 
 require_once __DIR__ . '/../utility.php';
@@ -49,12 +50,11 @@ readonly class AuthManager {
      * @return void
      */
     public function checkAuthorization(): void {
-        if ($this->isAuthModeEnabled() && !$this->isAuthorized()) {
-            $_SESSION[INTENDED_URL] = $_SERVER['REQUEST_URI'];
+        $options = [
+        ];
 
-            header('Location: /captcha.php');
-            exit();
-        }
+        Gate::protect($options);
+
     }
 
     /**
