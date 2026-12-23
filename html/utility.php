@@ -2,6 +2,7 @@
 
 require_once 'vendor/autoload.php';
 
+use GuzzleHttp\Psr7\Response;
 use Meilisearch\Client;
 use Meilisearch\Endpoints\Indexes;
 use Model\Config;
@@ -190,10 +191,9 @@ function getMsClient(string $key = ''): Client {
  *                   - FIELD_SUBJECT: The subject or title of the post (string).
  *                   - FIELD_BODY: The body or content of the post (string).
  *                   - FIELD_DATETIME: The datetime of when the post was made (string).
- * @param array $metadata metadata to be encoded along with link
  * @return void This method does not return a value, as it outputs directly to the browser.
  */
-function renderSearchResult(array $hit, bool $allLists, array $metadata = []): void {
+function renderSearchResult(array $hit, bool $allLists): void {
     global $dateFormatter;
 
     // all values are trusted, meilisearch is providing the content
@@ -322,21 +322,26 @@ END;
  * Handle fatal error by sending message to error log and emitting error message to browser
  *
  * @param string $error error message to log
+ * @param int $statusCode optional status code to emit to browser, defaults to INTERNAL_SERVER_ERROR
  * @return never
  */
-function fatalError(string $error): never {
+function fatalError(string $error, int $statusCode = StatusCode::INTERNAL_SERVER_ERROR): never {
     error_log($error);
 
     if (ob_get_level()) {
         ob_end_clean();
     }
 
-    http_response_code(StatusCode::INTERNAL_SERVER_ERROR);
+    http_response_code($statusCode);
+    $message = new Response($statusCode)->getReasonPhrase();
     ?>
-    <h1><?= StatusCode::INTERNAL_SERVER_ERROR ?> Internal Server Error</h1>
-    <p>Something went wrong on our end. Please try again later.</p>
-    <p>If this continues, please contact <?= ADMIN_EMAIL ?>.</p>
+    <h1><?= "$statusCode $message" ?></h1>
+    <?php if ($statusCode === StatusCode::INTERNAL_SERVER_ERROR) : ?>
+        <p>Something went wrong, probably on our end. Please try again later.</p>
+        <p>If this continues, please contact <?= ADMIN_EMAIL ?>.</p>
     <?php
+    endif;
+
     exit;
 }
 
@@ -398,6 +403,7 @@ function insertAdsense(): void {
  *
  * @param array $metadata The metadata to be encoded.
  * @return string A base64-encoded JSON string representing the metadata.
+ * @noinspection PhpUnused
  */
 function encodeMetadata(array $metadata): string {
     if (empty($metadata)) {
