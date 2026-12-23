@@ -52,7 +52,10 @@ readonly class AuthManager {
      */
     public function checkAuthorization(): void {
         if ($this->blockedVisitor()) {
-            fatalError("Access denied", StatusCode::SERVICE_UNAVAILABLE);
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+            fatalError('Access denied', StatusCode::SERVICE_UNAVAILABLE);
         }
 
         $config = Config::load();
