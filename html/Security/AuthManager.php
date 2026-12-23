@@ -4,6 +4,7 @@ namespace Security;
 
 use Cap\Gate\Gate;
 use Model\Config;
+use PH7\JustHttp\StatusCode;
 
 require_once __DIR__ . '/../utility.php';
 
@@ -50,6 +51,10 @@ readonly class AuthManager {
      * @return void
      */
     public function checkAuthorization(): void {
+        if ($this->blockedVisitor()) {
+            fatalError("Access denied", StatusCode::SERVICE_UNAVAILABLE);
+        }
+
         $config = Config::load();
 
         if ($config->getBool(CAPTCHA_USE_GATE)) {
@@ -66,6 +71,14 @@ readonly class AuthManager {
             }
         }
 
+    }
+
+    private function blockedVisitor(): bool {
+        if (isset($_GET[PARM_METADATA])) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
