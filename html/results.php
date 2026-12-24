@@ -286,9 +286,9 @@ $dateFormatter = getDateFormatter();
     unset($urlParms[PARM_PAGE]);
     unset($urlParms[PARM_NO_COUNT]);
 
-    if (!$source->isLogged()) {
-        $urlParms[PARM_NO_COUNT] = true;
-    }
+    //    if (!$source->isLogged()) {
+    //        $urlParms[PARM_NO_COUNT] = true;
+    //    }
 
     $urlPattern = sprintf("%s?%s={page}&%s", SCRIPT_NAME, PARM_PAGE, http_build_query($urlParms));
 
@@ -314,7 +314,7 @@ $dateFormatter = getDateFormatter();
     <ul class="container" id="post-list">
         <?php
         foreach ($search_results->getHits() as $hit) {
-            renderSearchResult($hit, $allLists, $search_results->getRaw()['metadata']);
+            renderSearchResult($hit, $allLists);
         }
         ?>
     </ul>

@@ -21,8 +21,11 @@ $advancedClass = isset($_GET["brief"]) ? 'visually-hidden' : '';
         </ul>
     </li>
 </ul>
-<div class="text-start alert alert-info" role="alert">
-    <p class="fs-6">Please note:</p>
+<div class="text-start alert alert-info fw-lighter" role="alert">
+    <p>Please note:</p>
     <p>The search engine is still under development. If you observe any issues, or have specific suggestions, please
         contact search-help (at) midrange.com.</p>
 </div>
+<p class="fw-lighter"><i class='bi bi-github'></i> The source for this site can be found on
+    <a href="https://github.com/fallingrock/search-frontend" target="_blank">GitHub</a>
+</p>

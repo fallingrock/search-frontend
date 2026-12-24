@@ -15,7 +15,8 @@
     "guzzlehttp/guzzle": "^8.0",
     "cap/gate": "@dev",
     "ext-intl": "*",
-    "ext-gettext": "*"
+    "ext-gettext": "*",
+    "monolog/monolog": "^3.14"
   },
   "autoload": {
     "psr-4": {

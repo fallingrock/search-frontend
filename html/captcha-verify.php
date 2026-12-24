@@ -13,6 +13,8 @@ $captcha = new Captcha();
 
 $token = $_POST[CAP_TOKEN] ?? $_GET[CAP_TOKEN] ?? $_COOKIE[CAP_TOKEN] ?? '';
 
+$sessionId = session_id();
+
 if (!$authorized && $token !== '') {
     $siteKey = $captcha->siteKey;
 
@@ -29,6 +31,7 @@ if (!$authorized && $token !== '') {
     $authorized = json_decode($res, true)['success'] ?? false;
 
     if ($authorized) {
+        getLogger()->info("Captcha verification succeeded: $sessionId");
         $authManager->authorize();
         $intendedUrl = $_SESSION[INTENDED_URL];
         unset($_SESSION[INTENDED_URL]);
@@ -37,9 +40,8 @@ if (!$authorized && $token !== '') {
     }
 }
 
-$sessionId = session_id();
-
 error_log("Captcha verification failed: $sessionId");
+getLogger()->error("Captcha verification failed: $sessionId");
 http_response_code(StatusCode::BAD_REQUEST);
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

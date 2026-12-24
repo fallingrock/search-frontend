@@ -94,7 +94,9 @@ $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_quer
 // size the facet boxes to fit the single longest label across both lists and years, so both boxes share one width
 $listLabels = array_map(fn($list) => $list . ' (' . ($listCounts[$list] ?? 0) . ')', $allLists);
 $yearLabels = array_map(fn($year) => $year . ' (' . ($yearCounts[(string)$year] ?? 0) . ')', $allYears);
-$longestLabelChars = max(array_map('strlen', array_merge($listLabels, $yearLabels)));
+$longestLabelChars = array_merge($listLabels, $yearLabels)
+        |> (fn($x) => array_map('strlen', $x))
+        |> max(...);
 $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 
 ?>

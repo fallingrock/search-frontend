@@ -51,10 +51,14 @@ readonly class AuthManager {
      * @return void
      */
     public function checkAuthorization(): void {
+        $session = session_id();
+
         if ($this->blockedVisitor()) {
             if (session_status() === PHP_SESSION_ACTIVE) {
+                getLogger()->warning("Destorying session $session");
                 session_destroy();
             }
+            getLogger()->error("Access denied for session $session");
             fatalError('Access denied', StatusCode::SERVICE_UNAVAILABLE);
         }
 
@@ -67,7 +71,9 @@ readonly class AuthManager {
             Gate::protect($options);
         } else {
             if ($this->isAuthModeEnabled() && !$this->isAuthorized()) {
-                $_SESSION[INTENDED_URL] = $_SERVER['REQUEST_URI'];
+                $url = $_SERVER['REQUEST_URI'];
+                getLogger()->warning("Visitor to $url not authenticated");
+                $_SESSION[INTENDED_URL] = $url;
 
                 header('Location: /captcha.php');
                 exit();

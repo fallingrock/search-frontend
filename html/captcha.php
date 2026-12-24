@@ -15,6 +15,8 @@ $siteId = $config->getString(CAPTCHA_SITEID);
 $authManager = new AuthManager();
 $captcha = new Captcha();
 
+getLogger()->debug('Captcha page loaded');
+
 http_response_code(StatusCode::FORBIDDEN);
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');

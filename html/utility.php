@@ -6,7 +6,15 @@ use GuzzleHttp\Psr7\Response;
 use Meilisearch\Client;
 use Meilisearch\Endpoints\Indexes;
 use Model\Config;
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+use Monolog\Logger;
 use PH7\JustHttp\StatusCode;
+use Psr\Log\LoggerInterface;
+
+const ADMIN_KEY = 'ADMIN_KEY';
+const MEILISEARCH_KEY = 'MEILISEARCH_KEY';
+const MEILISEARCH_URL = 'MEILISEARCH_URL';
 
 const FIELD_SUBJECT = 'subject';
 const FIELD_BODY = 'body';
@@ -125,7 +133,7 @@ function getAuthLifetime(): int {
  */
 function validateDestination(string $dest): void {
     if (!preg_match(DEST_PATTERN, $dest)) {
-        fatalError('Invalid destination');
+        fatalError("Invalid destination $dest");
     }
 }
 
@@ -162,8 +170,8 @@ function getMsClient(string $key = ''): Client {
 
     $config = Config::load();
 
-    $meilisearch_key = $key ?: $config->getString('MEILISEARCH_KEY');
-    $meilisearch_url = $config->getString('MEILISEARCH_URL');
+    $meilisearch_key = $key ?: $config->getString(MEILISEARCH_KEY);
+    $meilisearch_url = $config->getString(MEILISEARCH_URL);
 
     $httpHeaders = ['Meili-Include-Metadata' => 'true'];
 
@@ -327,6 +335,7 @@ END;
  */
 function fatalError(string $error, int $statusCode = StatusCode::INTERNAL_SERVER_ERROR): never {
     error_log($error);
+    getLogger()->error("$statusCode - $error");
 
     if (ob_get_level()) {
         ob_end_clean();
@@ -496,4 +505,15 @@ function extractTerms(string $input): array {
         $matches[1],
         $matches[2]
     );
+}
+
+function getLogger(): LoggerInterface {
+    static $logger;
+
+    if ($logger === null) {
+        $handler = new StreamHandler(__DIR__ . '/../logs/search_log', Level::Info);
+        $logger = new Logger(name: 'search', handlers: [$handler]);
+    }
+
+    return $logger;
 }

@@ -52,15 +52,14 @@ abstract class CountFile {
                 parent::__construct($file);
 
                 $config = Config::load();
-//                $_ENV['MEILISEARCH_KEY'] = $config->getString('ADMIN_KEY');
 
-                $this->index = getListIndex($config->getString('ADMIN_KEY'));
+                $this->index = getListIndex($config->getString(ADMIN_KEY));
             }
 
             public function format(string $data): string {
-                $docId = str_replace("/", "_", $data);
-                $docId = str_replace(".html", "", $docId);
-                $docId = str_replace("msg", "", $docId);
+                $docId = str_replace("/", "_", $data)
+                        |> (fn($x) => str_replace(".html", "", $x))
+                        |> (fn($x) => str_replace("msg", "", $x));
 
                 $doc = $this->index->getDocument($docId);
                 return $doc[FIELD_SUBJECT];
