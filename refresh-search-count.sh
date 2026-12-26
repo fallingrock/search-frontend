@@ -5,6 +5,7 @@ if [ "$(id -un)" = "ubuntu" ];then
   exit 100
 fi
 
+# shellcheck disable=SC2086
 cd $(dirname $0)
 
 scp ubuntu@search-direct.midrange.com:search/search-term-count.json .

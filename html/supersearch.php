@@ -95,7 +95,7 @@ $urlPattern = sprintf("%s?%s={page}&%s", $scriptName, PARM_PAGE, http_build_quer
 $listLabels = array_map(fn($list) => $list . ' (' . ($listCounts[$list] ?? 0) . ')', $allLists);
 $yearLabels = array_map(fn($year) => $year . ' (' . ($yearCounts[(string)$year] ?? 0) . ')', $allYears);
 $longestLabelChars = array_merge($listLabels, $yearLabels)
-        |> (fn($x) => array_map('strlen', $x))
+        |> (fn($x): array => array_map('strlen', $x))
         |> max(...);
 $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
 
@@ -263,7 +263,7 @@ $facetBoxWidth = "calc({$longestLabelChars}ch + 3.5rem)";
                 <?php else: ?>
                     <ul>
                         <?php foreach ($search_results->getHits() as $hit) {
-                            renderSearchResult($hit, true, $search_results->getRaw()['metadata']);
+                            renderSearchResult($hit, true);
                         } ?>
                     </ul>
                     <div class="text-center">

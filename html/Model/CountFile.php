@@ -58,8 +58,8 @@ abstract class CountFile {
 
             public function format(string $data): string {
                 $docId = str_replace("/", "_", $data)
-                        |> (fn($x) => str_replace(".html", "", $x))
-                        |> (fn($x) => str_replace("msg", "", $x));
+                        |> (fn($x): string => str_replace(".html", "", $x))
+                        |> (fn($x): string => str_replace("msg", "", $x));
 
                 $doc = $this->index->getDocument($docId);
                 return $doc[FIELD_SUBJECT];

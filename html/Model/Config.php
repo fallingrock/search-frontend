@@ -71,7 +71,7 @@ final class Config {
      *
      * @noinspection PhpUnused
      */
-    public function getArray(string $key, $sep = ','): array {
+    public function getArray(string $key, string $sep = ','): array {
         return explode($sep, $this->env[$key] ?? []);
     }
 
