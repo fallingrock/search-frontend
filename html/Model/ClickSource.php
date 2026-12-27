@@ -10,8 +10,6 @@ namespace Model;
  * @method string value() Gets the value of this enumeration.
  * @method static ClickSource[] values() Gets an array of all values in this enumeration.
  * @method static ClickSource|null valueOf(string $name) Gets the enumeration value for the specified name.
- *
- * @var string The string representation of the click source.
  */
 enum ClickSource: string {
     case PAGER = 'pager';

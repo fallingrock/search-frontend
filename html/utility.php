@@ -121,7 +121,7 @@ function startSession(): void {
  */
 function getAuthLifetime(): int {
     $config = Config::load();
-    return $config->getInt(AUTH_LIFETIME) ?? 86400;
+    return $config->getInt(AUTH_LIFETIME) ?: 86400;
 }
 
 /**
@@ -277,7 +277,7 @@ function renderPagination(int $currentPage, int $totalPages, int $maxLinks, stri
         $start = max(1, $end - $maxLinks + 1);
     }
 
-    $url = fn(int $page) => str_replace('{page}', $page, $urlPattern);
+    $url = fn(int $page) => str_replace('{page}', (string)$page, $urlPattern);
 
     $html = <<<BEGIN
 <nav aria-label="Page navigation">

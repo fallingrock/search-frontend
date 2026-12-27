@@ -10,9 +10,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Checkout Cap Gate client
+        uses: actions/checkout@v4
+        with:
+          repository: fallingrock/cap
+          path: ../cap
+          sparse-checkout: gate/clients/php
+
+      - name: Install PHP dependencies
+        uses: php-actions/composer@v6
+        with:
+          php_version: 8.5
+          php_extensions: intl gettext
+          working_dir: html/
+          dev: yes
+          args: --no-interaction --no-progress
+
       - name: Run PHPStan
         uses: php-actions/phpstan@v3
         with:
           path: html/
           level: 5
           php_version: 8.5
+          php_extensions: intl gettext
+          configuration: phpstan.neon
+          memory_limit: 1G

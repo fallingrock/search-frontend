@@ -13,7 +13,7 @@ readonly class InputParms {
     /**
      * Initializes a new instance of the class with the specified source.
      *
-     * @param int $type One of INPUT_GET, INPUT_POST, INPUT_COOKIE, INPUT_SERVER, or INPUT_ENV.
+     * @param 0|1|2|4|5 $type One of INPUT_GET, INPUT_POST, INPUT_COOKIE, INPUT_SERVER, or INPUT_ENV.
      * See @link https://php.net/manual/en/filter.constants.php
      *
      * @return void
