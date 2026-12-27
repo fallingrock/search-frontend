@@ -49,3 +49,5 @@ git checkout
 ## Status
 
 [![Dependabot Updates](https://github.com/fallingrock/search-frontend/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/fallingrock/search-frontend/actions/workflows/dependabot/dependabot-updates)
+
+[![PHP Static Code Analysis](https://github.com/fallingrock/search-frontend/actions/workflows/php-static-analysis.yml/badge.svg)](https://github.com/fallingrock/search-frontend/actions/workflows/php-static-analysis.yml)
