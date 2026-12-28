@@ -61,6 +61,8 @@ const LINK_COUNT = '../link-count.json';
 
 const MAX_CLOUD_SEARCH_TERMS = 100;
 
+const ADSENSE_ID = 'ADSENSE_ID';
+
 const LISTNAME_ALL = 'all';
 
 const ARCHIVE_BASE = 'https://archive.midrange.com/';
@@ -384,20 +386,20 @@ function getDateFormatter(): IntlDateFormatter {
  */
 function getCommonSearchParms(): array {
     return [
-            'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
+        'attributesToHighlight' => [FIELD_SUBJECT, FIELD_BODY],
         'attributesToRetrieve' => [FIELD_ID, FIELD_URL, FIELD_AUTHOR, FIELD_LISTNAME, FIELD_DATETIME],
-            'attributesToCrop' => [FIELD_BODY],
-            'cropLength' => 30,
-            'cropMarker' => '&hellip;',
-            'highlightPreTag' => '<mark>',
-            'highlightPostTag' => '</mark>',
-            'showPerformanceDetails' => false,
+        'attributesToCrop' => [FIELD_BODY],
+        'cropLength' => 30,
+        'cropMarker' => '&hellip;',
+        'highlightPreTag' => '<mark>',
+        'highlightPostTag' => '</mark>',
+        'showPerformanceDetails' => false,
     ];
 }
 
 function insertAdsense(): void {
     $config = Config::load();
-    $adsenseId = $config->getString('ADSENSE_ID');
+    $adsenseId = $config->getString(ADSENSE_ID);
     if (strlen($adsenseId) > 0) {
         ?>
         <script async
@@ -435,57 +437,6 @@ function decodeMetadata(string $encoded): object {
     $json = base64_decode($encoded);
 
     return json_decode($json);
-}
-
-/**
- * Updates the term count in the specified JSON file.
- *
- * @param string $jsonFile The path to the JSON file to update.
- * @param string $term The term to update the count for.
- * @return void This method does not return a value.
- */
-function updateCount(string $jsonFile, string $term): void {
-    if (strlen($term) < 2) {
-        return;
-    }
-
-    $term = mb_strtolower(trim($term));
-    if (strlen($term) === 0) {
-        return;
-    }
-
-    $fp = fopen($jsonFile, 'c+');
-    if ($fp === false) {
-        throw new RuntimeException("Unable to open $jsonFile");
-    }
-
-    try {
-        if (!flock($fp, LOCK_EX)) {
-            throw new RuntimeException("Unable to lock $jsonFile");
-        }
-
-        $size = filesize($jsonFile);
-        $raw = $size > 0 ? fread($fp, $size) : EMPTY_STRING;
-        $terms = strlen($raw) > 0 ? json_decode($raw, true) : [];
-
-        if (!is_array($terms)) {
-            $terms = [];
-        }
-
-        $terms[$term] = ($terms[$term] ?? 0) + 1;
-
-        ksort($terms);
-
-        $encoded = json_encode($terms, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-
-        ftruncate($fp, 0);
-        rewind($fp);
-        fwrite($fp, $encoded);
-        fflush($fp);
-    } finally {
-        flock($fp, LOCK_UN);
-        fclose($fp);
-    }
 }
 
 /**

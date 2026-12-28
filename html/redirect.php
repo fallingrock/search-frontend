@@ -2,6 +2,7 @@
 
 use Model\ClickSource;
 use Model\Config;
+use Model\CountFile;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -29,7 +30,7 @@ $target = $inputParms->getString(PARM_DEST);
 validateDestination($target);
 
 // log search click
-updateCount(LINK_COUNT, $target);
+CountFile::LINKS()->update($target);
 
 $dest = "$baseurl/$target?" . http_build_query([PARM_SOURCE => ClickSource::SEARCH->value]);
 

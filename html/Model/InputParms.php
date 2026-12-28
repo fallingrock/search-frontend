@@ -93,6 +93,18 @@ readonly class InputParms {
             ? array_filter($values, fn($value) => $value !== false)
             : [];
     }
+
+    /**
+     * Checks if a parameter is set in the input source.
+     *
+     * @param string $parm The name of the parameter to check.
+     *
+     * @return bool True if the parameter is set, false otherwise.
+     */
+    public function isSet(string $parm): bool {
+        return filter_has_var($this->type, $parm);
+    }
+
     /**
      * Returns a string representation of the object, containing all input values.
      *

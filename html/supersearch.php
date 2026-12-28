@@ -2,6 +2,7 @@
 
 use Model\ClickSource;
 use Model\Config;
+use Model\CountFile;
 use Model\InputParms;
 use Security\AuthManager;
 
@@ -45,8 +46,9 @@ $selectedYears = array_values(array_intersect($selectedYears, $allYears));
 $listname = 'supersearch';
 
 if ($source->isLogged() && $page == 1) {
+    $countFile = CountFile::TERMS();
     foreach (extractTerms($query) as $term) {
-        updateCount(SEARCH_TERM_COUNT, $term);
+        $countFile->update($term);
     }
 }
 

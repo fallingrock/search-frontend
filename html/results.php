@@ -2,13 +2,19 @@
 
 use Model\ClickSource;
 use Model\Config;
+use Model\CountFile;
 use Model\InputParms;
+use PH7\JustHttp\StatusCode;
 use Security\AuthManager;
 
 require_once 'utility.php';
 
-if (!isset($_GET[PARM_QUERY]) || !isset($_GET[PARM_LISTNAME])) {
-    fatalError("Invalid parameters");
+require_once 'vendor/autoload.php';
+
+$inputParms = new InputParms(INPUT_GET);
+
+if (!$inputParms->isSet(PARM_QUERY) || !$inputParms->isSet(PARM_LISTNAME)) {
+    fatalError("Invalid parameters", StatusCode::BAD_REQUEST);
 }
 
 $authManager = new AuthManager();
@@ -21,7 +27,6 @@ if (stripos($userAgent, "curl")) {
 
 define('SCRIPT_NAME',(string)$_SERVER['SCRIPT_NAME'] );
 
-$inputParms = new InputParms(INPUT_GET);
 $query = $inputParms->getString(PARM_QUERY);
 $listname = $inputParms->getString(PARM_LISTNAME);
 $page = (int)max($inputParms->getInt(PARM_PAGE, 1), 1);
@@ -35,8 +40,6 @@ $requireAll = $inputParms->getBoolean(PARM_REQUIRE_ALL);
 
 // if we're doing infinite scroll, we want to show more results per page that can logically fit on the screen.
 $hitsPerPage = $infiniteScroll ? 40 : 20;
-
-require_once 'vendor/autoload.php';
 
 $config = Config::load();
 
@@ -52,8 +55,9 @@ $allLists = ($listname == LISTNAME_ALL);
 $listTitle = condKeyword(!$allLists, strtoupper($listname) . " ");
 
 if ($source->isLogged() && $page == 1) {
+    $countFile = CountFile::TERMS();
     foreach (extractTerms($query) as $term) {
-        updateCount(SEARCH_TERM_COUNT, $term);
+        $countFile->update($term);
     }
 }
 
