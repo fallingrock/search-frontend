@@ -116,7 +116,7 @@ abstract class CountFile {
 
                 $config = Config::load();
 
-                $this->index = getListIndex($config->getString(ADMIN_KEY));
+                $this->index = getListIndex($config->getString(Config::ADMIN_KEY));
             }
 
             public function format(string $data): string {

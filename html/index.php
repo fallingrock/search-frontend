@@ -8,7 +8,7 @@ require_once 'vendor/autoload.php';
 
 $config = Config::load();
 
-$baseurl = $config->getString('BASE_URL');
+$baseurl = $config->getString(Config::BASE_URL);
 
 header("Location: $baseurl");
 exit;

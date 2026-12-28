@@ -17,7 +17,7 @@ $config = Config::load();
 $authManager = new AuthManager();
 $authManager->checkAuthorization();
 
-$baseurl = $config->getString('BASE_URL');
+$baseurl = $config->getString(Config::BASE_URL);
 
 $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 

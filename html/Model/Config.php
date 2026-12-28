@@ -10,10 +10,29 @@ use Exception;
  */
 final class Config {
 
+    public final const string MEILISEARCH_KEY = 'MEILISEARCH_KEY';
+    public final const string MEILISEARCH_URL = 'MEILISEARCH_URL';
+    public final const string VALID_LISTS = 'VALID_LISTS';
+    public final const string BASE_URL = 'BASE_URL';
+    public final const string ADMIN_KEY = 'ADMIN_KEY';
+    public final const string CAPTCHA_ENABLED = 'CAPTCHA_ENABLED';
+    public final const string CAPTCHA_SITEKEY = 'CAPTCHA_SITEKEY';
+    public final const string CAPTCHA_SITEID = 'CAPTCHA_SITEID';
+    public final const string CAPTCHA_URL = 'CAPTCHA_URL';
+    public final const string CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
+    public final const string CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
+    public final const string AUTH_LIFETIME = 'AUTH_LIFETIME';
+    public final const string ADSENSE_ID = 'ADSENSE_ID';
+    public final const string USER_MESSAGE_COOKIE_ID = 'USER_MESSAGE_COOKIE_ID';
+    public final const string USER_MESSAGE_TEXT = 'USER_MESSAGE_TEXT';
+    public final const string CAPTCHA_USE_GATE = 'CAPTCHA_USE_GATE';
+
+    private const array REQUIRED_KEYS = [self::MEILISEARCH_KEY, self::MEILISEARCH_URL, self::VALID_LISTS,
+        self::BASE_URL];
+
     private array $env;
 
     private static ?self $instance = null;
-
 
     /**
      * Retrieves the singleton instance of the Config class.
@@ -39,7 +58,7 @@ final class Config {
         $dotenv = Dotenv::createImmutable($_SERVER['DOCUMENT_ROOT'] . '/..');
         try {
             $dotenv->load();
-            $dotenv->required(['MEILISEARCH_KEY', 'MEILISEARCH_URL', 'VALID_LISTS', 'BASE_URL']);
+            $dotenv->required(self::REQUIRED_KEYS);
         } catch (Exception $e) {
             fatalError("Error loading environment variables: {$e->getMessage()}");
         }

@@ -11,10 +11,7 @@ use Monolog\Level;
 use Monolog\Logger;
 use PH7\JustHttp\StatusCode;
 use Psr\Log\LoggerInterface;
-
-const ADMIN_KEY = 'ADMIN_KEY';
-const MEILISEARCH_KEY = 'MEILISEARCH_KEY';
-const MEILISEARCH_URL = 'MEILISEARCH_URL';
+use Security\AuthManager;
 
 const FIELD_SUBJECT = 'subject';
 const FIELD_BODY = 'body';
@@ -61,7 +58,6 @@ const LINK_COUNT = '../link-count.json';
 
 const MAX_CLOUD_SEARCH_TERMS = 100;
 
-const ADSENSE_ID = 'ADSENSE_ID';
 
 const LISTNAME_ALL = 'all';
 
@@ -69,28 +65,16 @@ const ARCHIVE_BASE = 'https://archive.midrange.com/';
 
 const DEST_PATTERN = '/^[\\w\\d-]+\\/\\d{6}\\/msg\\d{5}\\.html$/';
 
-const AUTH_LIFETIME = 'AUTH_LIFETIME';
 const AUTHORIZED = 'authorized';
 const CAP_TOKEN = 'cap-token';
 const INTENDED_URL = 'intended-url';
 const ADMIN_EMAIL = 'search-help (at) midrange.com';
 
-const CAPTCHA_ENABLED = 'CAPTCHA_ENABLED';
-const CAPTCHA_SITEKEY = 'CAPTCHA_SITEKEY';
-const CAPTCHA_SITEID = 'CAPTCHA_SITEID';
-const CAPTCHA_URL = 'CAPTCHA_URL';
-const CAPTCHA_WIDGET_URL = 'CAPTCHA_WIDGET_URL';
-const CAPTCHA_FLOATING_URL = 'CAPTCHA_FLOATING_URL';
-
-const CAPTCHA_USE_GATE = 'CAPTCHA_USE_GATE';
-
-const USER_MESSAGE_COOKIE_ID = 'USER_MESSAGE_COOKIE_ID';
-const USER_MESSAGE_TEXT = 'USER_MESSAGE_TEXT';
-
 startSession();
 
 function startSession(): void {
-    $lifetime = getAuthLifetime();
+    $authManager = new AuthManager();
+    $lifetime = $authManager->getAuthLifetime();
 
     // 1. Set server-side garbage collection lifetime
     ini_set('session.gc_maxlifetime', $lifetime);
@@ -109,21 +93,10 @@ function startSession(): void {
         'httponly' => true,    // Recommended: prevent JS access
         'samesite' => 'Lax'    // Recommended: CSRF protection
     ];
-    $result = setcookie($sessionName, $sessionID, $cookieOpts);
 
-    if (!$result) {
+    if (!setcookie($sessionName, $sessionID, $cookieOpts)) {
         error_log('Failed to set cookie');
     }
-}
-
-/**
- * Retrieve the authentication lifetime from the configuration.
- *
- * @return int The authentication lifetime in seconds.
- */
-function getAuthLifetime(): int {
-    $config = Config::load();
-    return $config->getInt(AUTH_LIFETIME) ?? 86400;
 }
 
 /**
@@ -172,8 +145,8 @@ function getMsClient(string $key = ''): Client {
 
     $config = Config::load();
 
-    $meilisearch_key = $key ?: $config->getString(MEILISEARCH_KEY);
-    $meilisearch_url = $config->getString(MEILISEARCH_URL);
+    $meilisearch_key = $key ?: $config->getString(Config::MEILISEARCH_KEY);
+    $meilisearch_url = $config->getString(Config::MEILISEARCH_URL);
 
     $httpHeaders = ['Meili-Include-Metadata' => 'true'];
 
@@ -399,7 +372,7 @@ function getCommonSearchParms(): array {
 
 function insertAdsense(): void {
     $config = Config::load();
-    $adsenseId = $config->getString(ADSENSE_ID);
+    $adsenseId = $config->getString(Config::ADSENSE_ID);
     if (strlen($adsenseId) > 0) {
         ?>
         <script async
@@ -407,36 +380,6 @@ function insertAdsense(): void {
                 crossorigin="anonymous"></script>
         <?php
     }
-}
-
-/**
- * Encodes metadata into a base64-encoded JSON string.
- *
- * @param array $metadata The metadata to be encoded.
- * @return string A base64-encoded JSON string representing the metadata.
- * @noinspection PhpUnused
- */
-function encodeMetadata(array $metadata): string {
-    if (empty($metadata)) {
-        return '';
-    }
-
-    $json = json_encode($metadata, JSON_FORCE_OBJECT);
-    return base64_encode($json);
-}
-
-/**
- * Decodes metadata from an encoded string.
- *
- * @param string $encoded The encoded metadata string.
- *
- * @return object The decoded metadata as a PHP object.
- * @noinspection PhpUnused
- */
-function decodeMetadata(string $encoded): object {
-    $json = base64_decode($encoded);
-
-    return json_decode($json);
 }
 
 /**

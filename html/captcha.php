@@ -10,7 +10,7 @@ use Security\Captcha;
 require_once 'utility.php';
 
 $config = Config::load();
-$siteId = $config->getString(CAPTCHA_SITEID);
+$siteId = $config->getString(Config::CAPTCHA_SITEID);
 
 $authManager = new AuthManager();
 $captcha = new Captcha();
@@ -32,7 +32,7 @@ header('Pragma: no-cache');
 <div class="text-center">
     <h1>Verifying you are human</h1>
     <p>Due to bot scraping, we have to verify you are human.</p>
-    <p>This verification should happen (at most) every <?= getAuthLifetime() / (60 * 60) ?> hours.</p>
+    <p>This verification should happen (at most) every <?= $authManager->getAuthLifetime() / (60 * 60) ?> hours.</p>
     <p>If you think this is an error, please contact <?= ADMIN_EMAIL ?>.</p>
     <noscript>
         <p class='text-bg-warning'>JavaScript is disabled in your browser. Please enable it to use this site

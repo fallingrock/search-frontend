@@ -13,11 +13,13 @@ require_once __DIR__ . '/../utility.php';
  */
 readonly class AuthManager {
 
+    private Config $config;
+
     /**
      * Initializes the authentication manager.
      */
     public function __construct() {
-
+        $this->config = Config::load();
     }
 
     /**
@@ -29,9 +31,8 @@ readonly class AuthManager {
      * @return bool
      */
     public function isAuthModeEnabled(): bool {
-        $env = Config::load();
         // if captcha is fully enabled, exit early and return true
-        if ($env->getBool(CAPTCHA_ENABLED)) {
+        if ($this->config->getBool(Config::CAPTCHA_ENABLED)) {
             return true;
         }
 
@@ -62,9 +63,7 @@ readonly class AuthManager {
             fatalError('Access denied', StatusCode::SERVICE_UNAVAILABLE);
         }
 
-        $config = Config::load();
-
-        if ($config->getBool(CAPTCHA_USE_GATE)) {
+        if ($this->config->getBool(Config::CAPTCHA_USE_GATE)) {
             $options = [
             ];
 
@@ -118,5 +117,14 @@ readonly class AuthManager {
      */
     public function authorize(): void {
         $_SESSION[AUTHORIZED] = true;
+    }
+
+    /**
+     * Retrieve the authentication lifetime from the configuration.
+     *
+     * @return int The authentication lifetime in seconds.
+     */
+    public function getAuthLifetime(): int {
+        return $this->config->getInt(Config::AUTH_LIFETIME) ?? 86400;
     }
 }

@@ -15,15 +15,15 @@ readonly class Captcha {
     public bool $needWasmOverrides;
 
     public function __construct() {
-        $env = Config::load();
+        $config = Config::load();
 
-        $this->url = $env->getString(CAPTCHA_URL);
-        $this->widgetUrl = $env->getString(CAPTCHA_WIDGET_URL, "$this->url/assets/widget.js");
-        $this->floatingUrl = $env->getString(CAPTCHA_FLOATING_URL, "$this->url/assets/floating.js");
+        $this->url = $config->getString(Config::CAPTCHA_URL);
+        $this->widgetUrl = $config->getString(Config::CAPTCHA_WIDGET_URL, "$this->url/assets/widget.js");
+        $this->floatingUrl = $config->getString(Config::CAPTCHA_FLOATING_URL, "$this->url/assets/floating.js");
         $this->needWasmOverrides = str_starts_with($this->widgetUrl, $this->url);
 
-        $this->siteKey = $env->getString(CAPTCHA_SITEKEY);
-        $this->siteId = $env->getString(CAPTCHA_SITEID);
+        $this->siteKey = $config->getString(Config::CAPTCHA_SITEKEY);
+        $this->siteId = $config->getString(Config::CAPTCHA_SITEID);
     }
 
     public function getVerifyUrl(): string {

@@ -32,10 +32,10 @@ require_once 'vendor/autoload.php';
 
 $config = Config::load();
 
-$baseurl = $config->getString('BASE_URL');
+$baseurl = $config->getString(Config::BASE_URL);
 
 // facet options come from the configured list of valid lists (minus the "all" pseudo-list) and a fixed year range
-$allLists = array_values(array_diff($config->getArray('VALID_LISTS'), [LISTNAME_ALL]));
+$allLists = array_values(array_diff($config->getArray(Config::VALID_LISTS), [LISTNAME_ALL]));
 sort($allLists);
 $allYears = range((int)idate('Y'), LAST_YEAR);
 

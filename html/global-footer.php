@@ -8,13 +8,12 @@ const COOKIE_NAME_PREFIX = 'user_message_displayed-';
 
 $config = Config::load();
 
-$cookieId = $config->getString(USER_MESSAGE_COOKIE_ID);
+$cookieId = $config->getString(Config::USER_MESSAGE_COOKIE_ID);
 $cookieName = COOKIE_NAME_PREFIX . $cookieId;
-$userMessage = $config->getString(USER_MESSAGE_TEXT);
+$userMessage = $config->getString(Config::USER_MESSAGE_TEXT);
 
-if ($cookieId === '' || $userMessage === '' || isset($_COOKIE[$cookieName])): ?>
-    <!-- User message displayed cookie already exists. -->
-    <?php
+if ($cookieId === '' || $userMessage === '' || isset($_COOKIE[$cookieName])):
+    echo('<!-- User message displayed cookie already exists. -->');
     return;
 endif;
 

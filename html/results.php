@@ -44,11 +44,11 @@ $hitsPerPage = $infiniteScroll ? 40 : 20;
 $config = Config::load();
 
 // make sure the listname is valid
-if (!in_array($listname, $config->getArray('VALID_LISTS'))) {
+if (!in_array($listname, $config->getArray(Config::VALID_LISTS))) {
     fatalError("Invalid listname: $listname");
 }
 
-$baseurl = $config->getString('BASE_URL');
+$baseurl = $config->getString(Config::BASE_URL);
 
 $allLists = ($listname == LISTNAME_ALL);
 
