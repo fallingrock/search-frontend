@@ -8,10 +8,7 @@ use Security\AuthManager;
 
 require_once 'utility.php';
 
-$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-if (stripos($userAgent, 'curl')) {
-    fatalError("User agent $userAgent not allowd");
-}
+checkVisitorBlocked();
 
 $authManager = new AuthManager();
 $authManager->checkAuthorization();

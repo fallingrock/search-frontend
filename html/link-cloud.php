@@ -7,6 +7,8 @@ use Security\AuthManager;
 
 require_once 'utility.php';
 
+checkVisitorBlocked();
+
 const TITLE = 'midrange.com Search Links';
 const MIN_FONT_PX = 10;
 const MAX_FONT_PX = 60;

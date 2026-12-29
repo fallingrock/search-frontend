@@ -11,6 +11,8 @@ require_once 'utility.php';
 
 require_once 'vendor/autoload.php';
 
+checkVisitorBlocked();
+
 $inputParms = new InputParms(INPUT_GET);
 
 if (!$inputParms->isSet(PARM_QUERY) || !$inputParms->isSet(PARM_LISTNAME)) {
@@ -19,11 +21,6 @@ if (!$inputParms->isSet(PARM_QUERY) || !$inputParms->isSet(PARM_LISTNAME)) {
 
 $authManager = new AuthManager();
 $authManager->checkAuthorization();
-
-$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-if (stripos($userAgent, "curl")) {
-    fatalError("User agent $userAgent not allowd");
-}
 
 define('SCRIPT_NAME',(string)$_SERVER['SCRIPT_NAME'] );
 

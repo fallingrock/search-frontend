@@ -100,6 +100,19 @@ function startSession(): void {
 }
 
 /**
+ * Verify the visitor is not blocked based on various criteria.
+ *
+ * @return void
+ */
+function checkVisitorBlocked(): void {
+
+    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
+    if (stripos($userAgent, 'curl') !== false) {
+        fatalError("User agent $userAgent not allowd", StatusCode::BAD_REQUEST);
+    }
+}
+
+/**
  * Verify the destination is valid.
  * Must be in the format of <pre>/<list>/<yyyymm>/msg<number>.html</pre>
  * List names are only valid alphanumeric characters and dashes.

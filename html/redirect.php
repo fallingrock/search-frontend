@@ -8,6 +8,8 @@ use Security\AuthManager;
 
 require_once 'utility.php';
 
+checkVisitorBlocked();
+
 if (!isset($_GET[PARM_DEST])) {
     fatalError("Invalid parameters");
 }
