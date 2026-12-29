@@ -53,7 +53,7 @@ header('Pragma: no-cache');
                 0%
             </div>
         </div>
-        <div id='error' class='alert alert-danger' role='alert' style='display: none;'></div>
+        <div id='error' class='alert alert-danger text-center' role='alert' style='display: none;'></div>
     </div>
 </div>
 

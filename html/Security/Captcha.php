@@ -12,15 +12,12 @@ readonly class Captcha {
     public string $siteKey;
     public string $siteId;
 
-    public bool $needWasmOverrides;
-
     public function __construct() {
         $config = Config::load();
 
         $this->url = $config->getString(Config::CAPTCHA_URL);
         $this->widgetUrl = $config->getString(Config::CAPTCHA_WIDGET_URL, "$this->url/assets/widget.js");
         $this->floatingUrl = $config->getString(Config::CAPTCHA_FLOATING_URL, "$this->url/assets/floating.js");
-        $this->needWasmOverrides = str_starts_with($this->widgetUrl, $this->url);
 
         $this->siteKey = $config->getString(Config::CAPTCHA_SITEKEY);
         $this->siteId = $config->getString(Config::CAPTCHA_SITEID);
@@ -31,10 +28,11 @@ readonly class Captcha {
     }
 
     public function insertJavascript(): void {
-        if ($this->needWasmOverrides) : ?>
+        if (str_starts_with($this->widgetUrl, $this->url)) : ?>
             <script>
                 window.CAP_CUSTOM_WASM_URL = '<?= $this->url ?>/assets/cap_wasm_bg.wasm';
                 window.CAP_CUSTOM_HASHWX_URL = '<?= $this->url ?>/assets/hashwx.wasm';
+                window.CAP_PAKO_URL = '<?= $this->url ?>/assets/pako_inflate.min.js';
             </script>
         <?php endif ?>
         <script src='<?= $this->widgetUrl ?>' crossorigin='anonymous'></script>
