@@ -320,7 +320,7 @@ END;
  */
 function fatalError(string $error, int $statusCode = StatusCode::INTERNAL_SERVER_ERROR): never {
     error_log($error);
-    getLogger()->error("$statusCode - $error");
+    getLogger()->error($error, [$statusCode]);
 
     if (ob_get_level()) {
         ob_end_clean();

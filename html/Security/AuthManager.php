@@ -56,10 +56,10 @@ readonly class AuthManager {
 
         if ($this->blockedVisitor()) {
             if (session_status() === PHP_SESSION_ACTIVE) {
-                getLogger()->warning("Destorying session $session");
+                getLogger()->warning("Destorying session", [$session]);
                 session_destroy();
             }
-            getLogger()->error("Access denied for session $session");
+            getLogger()->error("Access denied for session", [$session]);
             fatalError('Access denied', StatusCode::SERVICE_UNAVAILABLE);
         }
 

@@ -63,10 +63,9 @@ header('Pragma: no-cache');
         const percent = Math.max(0, Math.min(100, percentage));
 
         const precentValue = percent + "%";
-        $('#progressBar')
-            .width(precentValue)
-            .attr('aria-valuenow', percent)
-            .text(precentValue);
+        $('#progressBar').width(precentValue)
+                         .attr('aria-valuenow', percent)
+                         .text(precentValue);
     }
 </script>
 <!--suppress JSUnresolvedReference -->
@@ -85,7 +84,8 @@ header('Pragma: no-cache');
         window.location.href = url.toString();
     } catch (err) {
         console.error(err.code, err.message);
-        $('#error').text(err.message).show();
+        $('#error').text(err.message)
+                   .show();
     }
 </script>
 </body>
