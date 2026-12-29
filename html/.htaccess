@@ -15,3 +15,7 @@ Header set Referrer-Policy "origin"
 RewriteEngine On
 # Blocks exact match for /private-path or /private-path/
 RewriteRule ^vendor - [F,L]
+
+# Block curl
+RewriteCond %{HTTP_USER_AGENT} curl [NC]
+RewriteRule .* - [F,L]

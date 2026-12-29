@@ -105,11 +105,8 @@ function startSession(): void {
  * @return void
  */
 function checkVisitorBlocked(): void {
-
-    $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? 'Unknown';
-    if (stripos($userAgent, 'curl') !== false) {
-        fatalError("User agent $userAgent not allowd", StatusCode::BAD_REQUEST);
-    }
+    // previously blocked curl user agent. That was moved to .htaccess
+    // leaving in place in case we need other global blocks
 }
 
 /**
