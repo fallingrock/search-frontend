@@ -25,9 +25,6 @@ $scriptName = (string)$_SERVER['SCRIPT_NAME'];
 
 $inputParms = new InputParms(INPUT_GET);
 $target = $inputParms->getString(PARM_DEST);
-// Not using this information at the moment.
-//$metadataEncoded = (string)filter_input(INPUT_GET, PARM_METADATA) ?? '{}';
-//$metadata = decodeMetadata($metadataEncoded);
 
 validateDestination($target);
 

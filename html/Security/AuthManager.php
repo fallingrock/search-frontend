@@ -82,9 +82,10 @@ readonly class AuthManager {
     }
 
     private function blockedVisitor(): bool {
-        if (isset($_GET[PARM_METADATA])) {
-            return true;
-        }
+        // disabling this check because it was moved to .htaccess
+//        if (isset($_GET[PARM_METADATA])) {
+//            return true;
+//        }
 
         return false;
     }

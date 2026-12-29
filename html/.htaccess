@@ -19,3 +19,7 @@ RewriteRule ^vendor - [F,L]
 # Block curl
 RewriteCond %{HTTP_USER_AGENT} curl [NC]
 RewriteRule .* - [F,L]
+
+# BLock visitors with a metadata parameter
+RewriteCond %{QUERY_STRING} &metadata= [NC]
+RewriteRule ^ - [F,L]
